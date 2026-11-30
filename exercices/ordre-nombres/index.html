@@ -55,7 +55,8 @@
 
   <section class="ecran" id="intro">
     <h2>Dans l'ordre</h2>
-    <p>Touche les nombres de 1 à 25 dans l'ordre, le plus vite possible. Chaque erreur ajoute 1 seconde à ton temps.</p>
+    <p id="regle">Touche les nombres de 1 à 25 dans l'ordre, le plus vite possible. Chaque erreur ajoute 1 seconde à ton temps.</p>
+    <p id="niveau-intro"></p>
     <p id="record-intro"></p>
     <div class="actions"><button class="btn principal" id="b-commencer" type="button">Commencer</button></div>
   </section>
@@ -76,6 +77,7 @@
     <div class="score" id="score"></div>
     <div><span class="record" id="badge-record" hidden>Nouveau record</span></div>
     <p class="detail" id="detail"></p>
+    <p class="detail" id="evolution"></p>
     <div class="actions">
       <button class="btn principal" id="b-rejouer" type="button">Rejouer</button>
       <a class="btn" href="../../../" style="text-align:center;text-decoration:none">Autres exercices</a>
@@ -94,11 +96,19 @@ const $ = id => document.getElementById(id);
 let partie = null;
 let anim = 0;
 let enCours = false;
-const cases = new Map(); // nombre -> bouton
+const cases = new Map(); // étiquette -> bouton
+const REGLES = {
+  croissant: "Touche les nombres de 1 à 25 dans l'ordre, le plus vite possible.",
+  decroissant: "Touche les nombres à l'envers, de 25 à 1, le plus vite possible.",
+  alterne: "Alterne chiffres et lettres : 1, A, 2, B, 3, C… jusqu'à 13, le plus vite possible."
+};
 
 function afficherRecord() {
   const r = M.meilleur(SLUG);
   $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + M.formatScore(SLUG, r);
+  const n = M.niveau(SLUG), rg = L.reglages(n);
+  $("regle").textContent = REGLES[rg.mode] + " Chaque erreur ajoute 1 seconde à ton temps.";
+  $("niveau-intro").textContent = M.texteNiveau(SLUG) + " · objectif : " + Math.round(rg.cible / 1000) + " s.";
 }
 
 function commencer() {
@@ -112,14 +122,14 @@ function demarrerJeu() {
   const grille = $("grille");
   grille.textContent = "";
   cases.clear();
-  partie = L.creerPartie(M.melanger, M.maintenant());
+  partie = L.creerPartie(M.melanger, M.maintenant(), M.niveau(SLUG));
   partie.grille.forEach(n => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "case"; b.textContent = n; b.dataset.n = n;
     cases.set(n, b);
     grille.appendChild(b);
   });
-  $("prochain").textContent = "1";
+  $("prochain").textContent = L.attendu(partie);
   $("barre").style.width = "0%";
   $("penalite").hidden = true;
   M.montrer("jeu");
@@ -153,9 +163,9 @@ function jouer(n) {
   b.classList.remove("faux", "flash-faux");
   b.classList.add("trouvee");
   b.setAttribute("aria-disabled", "true");
-  $("barre").style.width = ((partie.prochain - 1) / L.TAILLE * 100) + "%";
+  $("barre").style.width = (partie.prochain / partie.sequence.length * 100) + "%";
   if (res === "fin") { finir(); return; }
-  $("prochain").textContent = partie.prochain;
+  $("prochain").textContent = L.attendu(partie);
 }
 
 function finir() {
@@ -167,7 +177,8 @@ function finir() {
 
 function terminer() {
   const brut = L.tempsBrut(partie), pen = L.penalites(partie), score = L.tempsTotal(partie);
-  const r = M.enregistrer(SLUG, score);
+  const reussite = L.reussite(score, partie.erreurs, partie.niveau);
+  const r = M.enregistrer(SLUG, score, reussite);
   $("score").innerHTML = M.echap(M.formatScore(SLUG, score));
   $("badge-record").hidden = !r.record;
   $("titre-resultat").textContent = r.record ? "Plus rapide que jamais !" : (partie.erreurs === 0 ? "Sans faute !" : "Terminé !");
@@ -175,8 +186,10 @@ function terminer() {
   let detail = "Temps de recherche : " + M.formatTemps(brut) + " s. ";
   detail += e === 0 ? "Aucune erreur, donc aucune pénalité."
     : e + (e > 1 ? " erreurs" : " erreur") + ", soit +" + (pen / 1000) + " s de pénalité.";
+  detail += " Objectif du niveau " + partie.niveau + " : " + Math.round(L.reglages(partie.niveau).cible / 1000) + " s.";
   if (!r.record && !r.premier) detail += " Ton record : " + M.formatScore(SLUG, r.meilleur) + ".";
   $("detail").textContent = detail;
+  $("evolution").textContent = M.texteEvolution(r);
   enCours = false;
   M.montrer("resultat");
   afficherRecord();
@@ -188,12 +201,12 @@ grille.addEventListener("pointerdown", e => {
   const b = e.target.closest(".case");
   if (!b || (e.pointerType === "mouse" && e.button !== 0)) return;
   e.preventDefault(); // pas de focus, de sélection ni de clic simulé
-  jouer(Number(b.dataset.n));
+  jouer(b.dataset.n);
 });
 // Clavier seulement (Entrée / Espace) : un clic venant d'un pointeur a detail > 0 et est ignoré.
 grille.addEventListener("click", e => {
   const b = e.target.closest(".case");
-  if (b && e.detail === 0) jouer(Number(b.dataset.n));
+  if (b && e.detail === 0) jouer(b.dataset.n);
 });
 grille.addEventListener("contextmenu", e => e.preventDefault());
 

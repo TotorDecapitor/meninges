@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Suis la consigne · Méninges</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Méninges">
+<link rel="apple-touch-icon" href="../../icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icones/favicon-32.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../commun/style.css">
+<style>
+  :root {
+    --exo: #b5502a;
+    /* Une couleur par consigne : c'est l'indice visuel du changement */
+    --r-parite: #2a62c9; --r-grandeur: #8b3fb5; --r-forme: #1d8250;
+  }
+  @media (prefers-color-scheme: dark) { :root { --r-parite: #4f86ee; --r-grandeur: #a866d0; --r-forme: #2fa46a; } }
+  html, body { touch-action: manipulation; }
+
+  #jeu { justify-content: flex-start; gap: 12px; }
+  #jeu .info b { color: var(--ink); }
+  [data-regle="parite"] { --r: var(--r-parite); }
+  [data-regle="grandeur"] { --r: var(--r-grandeur); }
+  [data-regle="forme"] { --r: var(--r-forme); }
+
+  .consigne {
+    border: 3px solid var(--r, var(--line)); background: var(--surface); border-radius: 14px; padding: 10px 12px;
+    font: 800 clamp(1.05rem, 5vw, 1.35rem)/1.2 var(--f-display); text-align: center; color: var(--ink); min-height: 58px;
+    display: flex; align-items: center; justify-content: center; text-wrap: balance;
+  }
+  .consigne.flash { animation: flashconsigne .45s; }
+  @keyframes flashconsigne { 40% { transform: scale(1.05); background: var(--r); color: var(--on-color); } }
+
+  .table { flex: 1; min-height: 150px; position: relative; display: grid; place-items: center; }
+  .carte-jeu {
+    width: min(52vw, 34vh, 210px); aspect-ratio: 1; display: grid; place-items: center;
+    background: var(--r, var(--exo)); color: var(--on-color); box-shadow: var(--shadow);
+    font: 800 clamp(4rem, 20vw, 6.5rem)/1 var(--f-display); user-select: none; -webkit-user-select: none;
+    transition: border-radius .12s;
+  }
+  .carte-jeu[data-forme="rond"] { border-radius: 50%; }
+  .carte-jeu[data-forme="carre"] { border-radius: 10px; }
+  .carte-jeu.flash-faux { animation: flashfaux .35s; }
+  .annonce {
+    position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; text-align: center;
+    background: var(--bg); font: 800 1.5rem var(--f-display); color: var(--r);
+  }
+  .annonce small { font: 600 1rem var(--f-body); color: var(--muted); }
+
+  #reponses { gap: 12px; }
+  #reponses .reponse { min-height: 84px; font-size: 1.3rem; line-height: 1.15; padding: 6px; }
+  .regles-intro { display: grid; gap: 8px; }
+  .regle-intro { display: flex; align-items: center; gap: 12px; padding: 10px 12px; }
+  .regle-intro .mini { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: var(--r); color: var(--on-color); font: 800 1.3rem var(--f-display); border-radius: 50%; }
+  .regle-intro .mini.carre { border-radius: 6px; }
+  .regle-intro span:last-child { color: var(--ink); font-weight: 600; font-size: .95rem; line-height: 1.3; }
+  .intro-note { font-size: .95rem; }
+  .clavier { font-size: .85rem; }
+  @media (hover: none) { .clavier { display: none; } }
+  @media (max-height: 620px) {
+    #intro { gap: 10px; }
+    #intro h2 { font-size: 1.6rem; }
+    .regle-intro { padding: 6px 10px; }
+    .regle-intro .mini { width: 34px; height: 34px; font-size: 1.1rem; }
+    #jeu { gap: 10px; }
+    #reponses .reponse { min-height: 72px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barre">
+    <a class="retour" href="../../../">← Méninges</a>
+    <h1><span>Suis la consigne</span></h1>
+  </div>
+
+  <!-- 1. Intro -->
+  <section class="ecran" id="intro">
+    <h2>Suis la consigne</h2>
+    <p>Une carte s'affiche : réponds à la consigne du moment. Attention, elle change ! La <strong>couleur de la carte</strong> te dit quelle consigne suivre. 60 secondes : +1 par bonne réponse, −1 par erreur.</p>
+    <div class="regles-intro" id="regles-intro">
+      <div class="carte regle-intro" data-regle="parite"><span class="mini">7</span><span>Bleu : PAIR ou IMPAIR ?</span></div>
+      <div class="carte regle-intro" data-regle="grandeur"><span class="mini">7</span><span>Violet : PLUS PETIT ou PLUS GRAND que 5 ?</span></div>
+      <div class="carte regle-intro" data-regle="forme" id="regle-forme"><span class="mini carre">7</span><span>Vert : la carte est-elle RONDE ou CARRÉE ?</span></div>
+    </div>
+    <p class="clavier">Au clavier : flèches ← et →.</p>
+    <p><strong id="niveau-intro"></strong> · <span id="record-intro"></span></p>
+    <div class="actions"><button class="btn principal" id="b-commencer" type="button">Commencer</button></div>
+  </section>
+
+  <!-- 2. Compte à rebours -->
+  <section class="ecran" id="decompte" hidden><div class="compte" id="compte"></div></section>
+
+  <!-- 3. Jeu -->
+  <section class="ecran" id="jeu" hidden>
+    <div class="info"><span>Points : <b id="points">0</b></span><span id="chrono">60 s</span></div>
+    <div class="progression"><i id="barre"></i></div>
+    <div class="consigne" id="consigne" aria-live="polite"></div>
+    <div class="table">
+      <div class="carte-jeu" id="carte" aria-live="off"></div>
+      <div class="annonce" id="annonce" hidden><span>Nouvelle consigne !</span><small id="annonce-texte"></small></div>
+    </div>
+    <div class="reponses" id="reponses">
+      <button class="reponse" type="button" data-choix="0"></button>
+      <button class="reponse" type="button" data-choix="1"></button>
+    </div>
+  </section>
+
+  <!-- 4. Résultat -->
+  <section class="ecran" id="resultat" hidden>
+    <h2 id="titre-resultat">Temps écoulé !</h2>
+    <div class="score" id="score"></div>
+    <div><span class="record" id="badge-record" hidden>Nouveau record</span></div>
+    <p class="detail" id="detail"></p>
+    <p class="detail" id="evolution"></p>
+    <div class="actions">
+      <button class="btn principal" id="b-rejouer" type="button">Rejouer</button>
+      <a class="btn" href="../../../" style="text-align:center;text-decoration:none">Autres exercices</a>
+    </div>
+  </section>
+</div>
+
+<script src="../../commun/commun.js"></script>
+<script src="logique.js"></script>
+<script>
+const SLUG = "suis-la-consigne";
+const M = Meninges, L = ConsigneLogique;
+const $ = id => document.getElementById(id);
+const TOUCHES = { arrowleft: 0, arrowright: 1, "1": 0, "2": 1 };
+
+let etat = null, seq = null, carte = null, enJeu = false, bloque = false;
+let debut = 0, pause = 0, debutPause = 0, minuteur = null, attente = null;
+
+function afficherIntro() {
+  const r = M.meilleur(SLUG);
+  $("niveau-intro").textContent = M.texteNiveau(SLUG);
+  $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + M.formatScore(SLUG, r);
+  $("regle-forme").hidden = L.parametres(M.niveau(SLUG)).regles.length < 3;
+}
+
+function commencer() {
+  M.montrer("decompte");
+  M.compteARebours($("compte"), demarrerJeu);
+}
+
+function demarrerJeu() {
+  etat = L.nouvellePartie();
+  seq = L.creerSequence(M.niveau(SLUG));
+  $("points").textContent = "0";
+  M.montrer("jeu");
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+  enJeu = true; bloque = false; pause = 0;
+  debut = M.maintenant();
+  carteSuivante();
+  tic();
+  minuteur = setInterval(tic, 100);
+}
+
+function afficherRegle(regle, flash) {
+  const R = L.REGLES[regle];
+  $("jeu").dataset.regle = regle;
+  $("consigne").textContent = R.consigne;
+  const boutons = $("reponses").children;
+  boutons[0].textContent = R.choix[0];
+  boutons[1].textContent = R.choix[1];
+  if (flash) { const c = $("consigne"); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); }
+}
+
+function montrerCarte() {
+  const el = $("carte");
+  el.textContent = carte.n;
+  el.dataset.forme = carte.forme;
+  el.setAttribute("aria-label", carte.n + ", carte " + (carte.forme === "rond" ? "ronde" : "carrée"));
+}
+
+function carteSuivante() {
+  carte = seq.suivante();
+  if (carte.change) etat.changements++;
+  const annonce = carte.change ? seq.parametres.annonce : 0;
+  afficherRegle(carte.regle, carte.change && !annonce);
+  if (annonce) {
+    // Changement annoncé : la carte est cachée un instant, le chrono est en pause
+    bloque = true; debutPause = M.maintenant();
+    $("annonce-texte").textContent = L.REGLES[carte.regle].consigne;
+    $("annonce").hidden = false; $("carte").style.visibility = "hidden";
+    attente = setTimeout(() => {
+      pause += M.maintenant() - debutPause;
+      $("annonce").hidden = true; $("carte").style.visibility = "";
+      bloque = false;
+      montrerCarte();
+    }, annonce);
+  } else montrerCarte();
+}
+
+function tic() {
+  const enPause = bloque && !$("annonce").hidden ? M.maintenant() - debutPause : 0;
+  const reste = Math.max(0, L.DUREE_MS - (M.maintenant() - debut - pause - enPause));
+  $("barre").style.width = (reste / L.DUREE_MS * 100) + "%";
+  $("chrono").textContent = Math.ceil(reste / 1000) + " s";
+  if (reste <= 0) finPartie();
+}
+
+function repondre(choix) {
+  if (!enJeu || bloque) return;
+  const bonne = L.bonneReponse(carte);
+  const juste = L.repondre(etat, carte, choix);
+  $("points").textContent = etat.points;
+  const boutons = $("reponses").children;
+  if (juste) {
+    marquer(boutons[choix], "bon", 150);
+    carteSuivante();
+  } else {
+    // Erreur : ta réponse en rouge, la bonne en vert, un court instant
+    M.vibrer(60);
+    marquer(boutons[choix], "faux", 550);
+    marquer(boutons[bonne], "bon", 550);
+    const el = $("carte"); el.classList.remove("flash-faux"); void el.offsetWidth; el.classList.add("flash-faux");
+    bloque = true;
+    attente = setTimeout(() => { bloque = false; if (enJeu) carteSuivante(); }, 550);
+  }
+}
+
+function marquer(bouton, classe, ms) {
+  bouton.classList.remove("bon", "faux");
+  bouton.classList.add(classe);
+  clearTimeout(bouton._t);
+  bouton._t = setTimeout(() => bouton.classList.remove(classe), ms);
+}
+
+function finPartie() {
+  if (!enJeu) return;
+  enJeu = false;
+  clearInterval(minuteur); clearTimeout(attente);
+  $("annonce").hidden = true; $("carte").style.visibility = "";
+  document.querySelectorAll(".reponse").forEach(b => b.classList.remove("bon", "faux"));
+  const s = n => n > 1 ? "s" : "";
+  const total = etat.bons + etat.erreurs;
+  let detail = etat.bons + " bonne" + s(etat.bons) + " réponse" + s(etat.bons) + ", " + etat.erreurs + " erreur" + s(etat.erreurs) + ".";
+  if (etat.apresChangement.total) detail += " Juste après un changement de consigne : " + etat.apresChangement.bons + " sur " + etat.apresChangement.total + ".";
+  if (total) detail += " Réussite : " + Math.round(L.reussite(etat) * 100) + " %.";
+  const r = M.enregistrer(SLUG, etat.points, L.reussite(etat));
+  $("score").innerHTML = M.echap(M.formatScore(SLUG, etat.points));
+  $("badge-record").hidden = !r.record;
+  $("detail").textContent = detail;
+  $("evolution").textContent = M.texteEvolution(r);
+  afficherIntro();
+  M.montrer("resultat");
+}
+
+// pointerdown pour la réactivité au doigt, click pour le clavier (Entrée/Espace sur un bouton)
+document.querySelectorAll("#reponses .reponse").forEach(b => {
+  b.addEventListener("pointerdown", e => { if (e.button !== 0) return; e.preventDefault(); repondre(Number(b.dataset.choix)); });
+  b.addEventListener("click", e => { if (e.detail === 0) repondre(Number(b.dataset.choix)); });
+});
+document.addEventListener("keydown", e => {
+  if (!enJeu || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  const c = TOUCHES[e.key.toLowerCase()];
+  if (c !== undefined) { e.preventDefault(); repondre(c); }
+});
+
+$("b-commencer").onclick = commencer;
+$("b-rejouer").onclick = commencer;
+afficherIntro();
+</script>
+</body>
+</html>

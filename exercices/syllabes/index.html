@@ -36,6 +36,7 @@
   .decoupe.bon strong { color: var(--bon); }
   .decoupe.faux { color: var(--faux); }
   .decoupe.faux strong { color: var(--ink); }
+  .explication { display: block; margin-top: 4px; font-size: .88rem; font-weight: 500; line-height: 1.3; color: var(--ink); }
   .question { text-align: center; color: var(--muted); font-weight: 600; margin: 0; }
   #choix { --cols: 3; }
   #choix .reponse { min-height: 72px; font-size: 1.8rem; }
@@ -59,7 +60,7 @@
     <h2>Compte les syllabes</h2>
     <p>Un mot s'affiche : touche le nombre de syllabes que tu entends en le disant à voix haute. On compte à l'oral, donc le « e » final muet ne compte pas.</p>
     <div class="exemple"><span>«&nbsp;<b>pomme</b>&nbsp;» =&nbsp;1</span> <span>«&nbsp;<b>sou·ris</b>&nbsp;» =&nbsp;2</span> <span>«&nbsp;<b>cho·co·lat</b>&nbsp;» =&nbsp;3</span></div>
-    <p>15 mots, de plus en plus longs. Sur ordinateur, tu peux taper 1 à 6.</p>
+    <p id="regle">15 mots, de plus en plus longs. Sur ordinateur, tu peux taper 1 à 6.</p>
     <p id="record-intro"></p>
     <div class="actions"><button class="btn principal" id="b-commencer" type="button">Commencer</button></div>
   </section>
@@ -89,6 +90,7 @@
     <div class="score" id="score"></div>
     <div><span class="record" id="badge-record" hidden>Nouveau record</span></div>
     <p class="detail" id="detail"></p>
+    <p class="detail" id="evolution"></p>
     <p class="detail rates" id="rates" hidden></p>
     <div class="actions">
       <button class="btn principal" id="b-rejouer" type="button">Rejouer</button>
@@ -104,7 +106,7 @@
 const SLUG = "syllabes";
 const M = Meninges;
 const L = SyllabesLogique;
-const PAUSE_BON = 650, PAUSE_FAUX = 1600;
+const PAUSE_BON = 650, PAUSE_FAUX = 1600, PAUSE_EXPLICATION = 2600; // plus long quand il y a une règle à lire
 
 const $ = id => document.getElementById(id);
 const boutons = [...document.querySelectorAll("#choix .reponse")];
@@ -114,7 +116,11 @@ let tempsCumule = 0, debutMot = 0, enAttente = true, minuteur = null, chronoT = 
 
 function afficherRecord() {
   const r = M.meilleur(SLUG);
-  $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + M.formatScore(SLUG, r);
+  const rg = L.reglages(M.niveau(SLUG));
+  // Niveau et record sur la même ligne (l'intro doit tenir sur un petit écran)
+  $("record-intro").textContent = M.texteNiveau(SLUG) + " · " + (r === null ? "pas encore de record." : "record : " + M.formatScore(SLUG, r) + ".");
+  $("regle").textContent = "15 mots, de plus en plus longs" +
+    (rg.pieges ? ", dont " + rg.pieges + " pièges" : "") + ". Au clavier : 1 à 6.";
 }
 
 function commencer() {
@@ -127,7 +133,7 @@ function commencer() {
 }
 
 function demarrerJeu() {
-  partie = L.tirerPartie(window.MOTS_SYLLABES);
+  partie = L.tirerPartie(window.MOTS_SYLLABES, M.niveau(SLUG), window.PIEGES_SYLLABES || []);
   index = 0; bonnes = 0; rates = []; tempsCumule = 0;
   M.montrer("jeu");
   chronoT = setInterval(majChrono, 100);
@@ -180,13 +186,13 @@ function repondre(n) {
     bonnes++;
     carte.classList.add("flash-bon");
     dec.className = "decoupe bon";
-    dec.innerHTML = "<strong>" + M.echap(entree[2]) + "</strong>";
+    dec.innerHTML = "<strong>" + M.echap(entree[2]) + "</strong>" + explication(entree);
   } else {
     rates.push(entree);
     carte.classList.add("flash-faux");
     M.vibrer(60);
     dec.className = "decoupe faux";
-    dec.innerHTML = "<strong>" + M.echap(entree[2]) + "</strong>" + entree[1] + " syllabe" + (entree[1] > 1 ? "s" : "");
+    dec.innerHTML = "<strong>" + M.echap(entree[2]) + "</strong>" + entree[1] + " syllabe" + (entree[1] > 1 ? "s" : "") + explication(entree);
   }
   $("barre").style.width = ((index + 1) / L.NB_MOTS * 100) + "%";
   const j = jeton;
@@ -194,12 +200,17 @@ function repondre(n) {
     if (j !== jeton) return;
     index++;
     if (index < L.NB_MOTS) afficherMot(); else terminer();
-  }, juste ? PAUSE_BON : PAUSE_FAUX);
+  }, entree[3] ? PAUSE_EXPLICATION : juste ? PAUSE_BON : PAUSE_FAUX);
+}
+
+// Ligne d'explication de la règle pour les mots pièges
+function explication(entree) {
+  return entree[3] ? '<span class="explication">' + M.echap(entree[3]) + "</span>" : "";
 }
 
 function terminer() {
   clearInterval(chronoT);
-  const r = M.enregistrer(SLUG, bonnes);
+  const r = M.enregistrer(SLUG, bonnes, L.reussite(bonnes));
   $("score").innerHTML = M.echap(M.formatScore(SLUG, bonnes));
   $("badge-record").hidden = !r.record;
   $("titre-resultat").textContent = bonnes === L.NB_MOTS ? "Sans faute !" : bonnes >= 12 ? "Très bien !" : bonnes >= 8 ? "Bien joué !" : "Terminé !";
@@ -207,6 +218,7 @@ function terminer() {
   $("detail").textContent = bonnes + (bonnes > 1 ? " bonnes réponses" : " bonne réponse") + " en " + s + " s.";
   const elRates = $("rates");
   elRates.hidden = rates.length === 0;
+  $("evolution").textContent = M.texteEvolution(r);
   elRates.textContent = rates.length ? "À revoir : " + rates.map(e => e[2] + " (" + e[1] + ")").join(", ") + "." : "";
   M.montrer("resultat");
   afficherRecord();

@@ -86,7 +86,27 @@
 
   function creerIndex(mots) { return new Map(mots.map(m => [normaliser(m), m])); }
 
-  const L = { normaliser, distance, tropSemblables, tirerMots, decouper, decouperBrut, formes, trouver, analyser, creerIndex };
+  // Réglages selon le niveau (1 à 10) : nombre de mots à retenir et temps de mémorisation (ms).
+  // Niveau 1 : 15 mots en 2 min (plus facile que la version d'origine, 24 mots en 2 min).
+  // Niveau 10 : 27 mots en 1 min 15. Le temps de rappel reste de 3 minutes.
+  const NIVEAUX = [
+    null,
+    { nb: 15, memo: 120000 }, { nb: 15, memo: 110000 }, { nb: 18, memo: 110000 }, { nb: 18, memo: 100000 },
+    { nb: 21, memo: 100000 }, { nb: 21, memo: 95000 },  { nb: 24, memo: 95000 },  { nb: 24, memo: 85000 },
+    { nb: 27, memo: 85000 },  { nb: 27, memo: 75000 }
+  ];
+  const reglages = niveau => NIVEAUX[Math.min(10, Math.max(1, Math.round(Number(niveau) || 1)))];
+
+  // Part de réussite pour le niveau. Le rappel libre (sans indice) est bien plus dur qu'un QCM :
+  // retrouver 80 % des mots serait presque hors d'atteinte. On compare donc à un objectif de 80 % de la liste :
+  // reussite = (trouvés / total) / 0,8, plafonné à 1.
+  //  -> le niveau monte à partir de 64 % des mots retrouvés (0,8 × 0,8), descend sous 40 % (0,5 × 0,8).
+  function reussite(trouves, total) {
+    if (!total) return 0;
+    return Math.min(1, trouves / total / 0.8);
+  }
+
+  const L = { NIVEAUX, reglages, reussite, normaliser, distance, tropSemblables, tirerMots, decouper, decouperBrut, formes, trouver, analyser, creerIndex };
   if (typeof module !== "undefined" && module.exports) module.exports = L;
   else window.MemoireMots = L;
 })();

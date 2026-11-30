@@ -88,3 +88,8 @@ button { font: inherit; color: inherit; }
 @keyframes flashbon { 50% { box-shadow: 0 0 0 4px var(--bon); } }
 @keyframes flashfaux { 30%,70% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* Note « ce que ce jeu entraîne » ajoutée par commun.js en bas de l'intro */
+.ecran p.note-science { font-size: .82rem; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+.ecran p.note-science b { color: var(--ink); font-weight: 600; }
+.ecran p.note-science a { color: var(--exo-texte); font-weight: 600; white-space: nowrap; }

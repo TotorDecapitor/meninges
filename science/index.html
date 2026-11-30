@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ce que dit la science · Méninges</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Méninges">
+<link rel="apple-touch-icon" href="../icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../icones/favicon-32.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../commun/style.css">
+<style>
+  /* Page de lecture : défile, texte confortable, sources numérotées en bas. */
+  .app { padding-bottom: 30px; gap: 12px; }
+  .texte { line-height: 1.6; font-size: .98rem; }
+  .texte p, .texte li { color: var(--ink); }
+  .texte p { margin: 0 0 10px; }
+  .texte ul, .texte ol { margin: 0 0 10px; padding-left: 1.2em; }
+  .texte li { margin-bottom: 6px; }
+  h2.sec { font-family: var(--f-display); font-size: 1.35rem; margin: 18px 0 6px; line-height: 1.2; }
+  h3 { font-family: var(--f-display); font-size: 1.08rem; margin: 14px 0 4px; }
+  .encadre { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .encadre.cle { border-left: 4px solid var(--accent); }
+  .preuve { display: inline-block; font-size: .72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; white-space: nowrap; vertical-align: 1px; }
+  .forte { background: color-mix(in srgb, var(--bon) 20%, transparent); color: var(--bon); }
+  .moyenne { background: color-mix(in srgb, #c99a1e 22%, transparent); color: #a37a10; }
+  .faible { background: color-mix(in srgb, var(--faux) 18%, transparent); color: var(--faux); }
+  @media (prefers-color-scheme: dark) { .moyenne { color: #e5bd4f; } }
+  .jeux { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .jeu { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); border-radius: 14px; padding: 12px 14px; }
+  .jeu { scroll-margin-top: 16px; }
+  .jeu:target { box-shadow: 0 0 0 2px var(--c); }
+  .jeu h4 { margin: 0 0 4px; font-family: var(--f-display); font-size: 1rem; }
+  .jeu h4 a { color: var(--ink); text-decoration: none; }
+  .jeu p { margin: 4px 0 0; font-size: .92rem; line-height: 1.5; }
+  .jeu b { font-weight: 700; }
+  sup a, a.src { color: var(--accent); text-decoration: none; font-weight: 600; }
+  .biblio { font-size: .82rem; line-height: 1.45; padding-left: 1.6em; }
+  .biblio li { margin-bottom: 8px; color: var(--muted); }
+  .biblio a { color: var(--accent); word-break: break-all; }
+  .biblio li:target { background: color-mix(in srgb, var(--accent) 15%, transparent); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  td, th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.4; }
+  th { font-size: .8rem; color: var(--muted); }
+  .note { color: var(--muted); font-size: .82rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barre">
+    <a class="retour" href="../../">← Méninges</a>
+    <h1><span>Ce que dit la science</span></h1>
+  </div>
+
+  <div class="texte">
+
+  <div class="encadre cle">
+    <p><b>En bref, honnêtement :</b></p>
+    <ul>
+      <li>En jouant, on devient nettement meilleur… <b>au jeu</b>, et un peu à des exercices très proches.</li>
+      <li>Les grandes synthèses d'études n'ont <b>pas</b> montré que les « jeux de cerveau » rendent plus intelligent ni qu'ils améliorent la mémoire de tous les jours<sup><a href="#s1">1</a>,<a href="#s4">4</a>,<a href="#s5">5</a></sup>. L'application Lumosity a même dû payer 2 millions de dollars aux États-Unis en 2016 pour l'avoir promis sans preuve<sup><a href="#s11">11</a></sup>.</li>
+      <li>Les jeux de <b>langue</b> et de <b>calcul du quotidien</b> sont différents : ils font apprendre un vrai savoir (orthographe, conjugaison, pourcentages), et ce savoir-là reste.</li>
+      <li>Ce qui protège le mieux le cerveau, d'après la médecine, ce n'est pas un jeu : <b>bouger</b>, soigner sa <b>tension</b>, bien <b>entendre</b>, <b>apprendre</b> des choses nouvelles et difficiles, voir du monde et bien dormir<sup><a href="#s19">19</a>,<a href="#s20">20</a></sup>.</li>
+      <li>Méninges est donc un <b>loisir stimulant</b> : très bien s'il remplace un moment passif, à compléter par une marche plutôt qu'à la place.</li>
+    </ul>
+  </div>
+
+  <h2 class="sec">Ce que la médecine recommande pour la mémoire</h2>
+  <p class="note">Du plus prouvé au moins prouvé.</p>
+
+  <h3>1. Bouger régulièrement <span class="preuve forte">preuve solide</span></h3>
+  <p>C'est la recommandation la plus forte de l'Organisation mondiale de la santé (OMS)<sup><a href="#s19">19</a></sup>. Dans un essai, un an de marche rapide trois fois par semaine a fait grossir l'hippocampe, la zone clé de la mémoire, d'environ 2 %, alors qu'il rétrécissait chez ceux qui faisaient seulement des étirements<sup><a href="#s22">22</a></sup>. Chez les plus de 50 ans, l'endurance, le renforcement et le tai-chi améliorent un peu les capacités mentales<sup><a href="#s23">23</a></sup>.</p>
+
+  <h3>2. Soigner tension, diabète, cholestérol, tabac, alcool <span class="preuve forte">preuve solide</span></h3>
+  <p>La commission du <i>Lancet</i> (2024) a listé 14 facteurs de risque de démence sur lesquels on peut agir. Ensemble, ils expliqueraient environ 45 % des démences : faible niveau d'études, perte d'audition, cholestérol LDL, dépression, chocs à la tête, sédentarité, diabète, tabac, hypertension, obésité, alcool en excès, isolement, pollution de l'air et perte de vision<sup><a href="#s20">20</a></sup>. Faire baisser davantage la tension a réduit les petits troubles de la mémoire<sup><a href="#s24">24</a></sup>.</p>
+
+  <h3>3. Bien entendre (et bien voir) <span class="preuve moyenne">preuve moyenne</span></h3>
+  <p>La perte d'audition est un des plus gros facteurs de risque<sup><a href="#s20">20</a></sup>. Dans un grand essai, les appareils auditifs n'ont pas freiné le déclin dans l'ensemble du groupe, mais ils l'ont ralenti de près de moitié chez les personnes les plus à risque<sup><a href="#s25">25</a></sup>.</p>
+
+  <h3>4. Apprendre quelque chose de nouveau et d'exigeant <span class="preuve moyenne">preuve moyenne</span></h3>
+  <p>Des personnes âgées ont appris pendant 3 mois une activité difficile : la photo numérique ou le patchwork. Leur mémoire s'est améliorée, et pas celle des personnes qui avaient des activités faciles ou sociales<sup><a href="#s30">30</a></sup>. Le message à retenir : apprendre du neuf et du difficile, plutôt que répéter ce qu'on maîtrise déjà.</p>
+
+  <h3>5. Voir du monde, bien dormir <span class="preuve faible">preuve plus faible</span></h3>
+  <p>L'isolement est un facteur de risque, mais on manque d'essais prouvant que les sorties préviennent la démence<sup><a href="#s19">19</a>,<a href="#s20">20</a></sup>. Le sommeil aide à fixer les souvenirs de la journée, c'est bien montré en laboratoire<sup><a href="#s31">31</a></sup>.</p>
+
+  <h3>6. Les jeux et exercices pour le cerveau <span class="preuve faible">preuve faible</span></h3>
+  <p>L'OMS dit qu'on « peut les proposer », avec des preuves de qualité très faible à faible<sup><a href="#s19">19</a></sup>. La Cochrane, la référence pour les synthèses médicales, trouve peut-être un petit effet juste après l'entraînement, sans preuve qu'il dure<sup><a href="#s17">17</a></sup>. Une seule grande étude, ACTIVE, donne une piste encourageante. Un entraînement à la <b>vitesse visuelle</b> y est associé à environ 29 % de démences en moins à 10 ans<sup><a href="#s15">15</a></sup>, et à environ 25 % de diagnostics en moins à 20 ans chez ceux qui avaient fait des séances de rappel<sup><a href="#s16">16</a></sup>. Mais c'est une seule étude, avec des limites. C'est une piste sérieuse, pas une preuve.</p>
+  <p>L'essai finlandais FINGER a combiné alimentation, sport, exercices mentaux et suivi de la tension. Il a mieux protégé les capacités mentales que les simples conseils de santé<sup><a href="#s21">21</a></sup> : c'est l'ensemble qui compte.</p>
+
+  <h2 class="sec">Les techniques pour retenir qui marchent</h2>
+  <p>Pour retenir des choses précises, une liste, une langue ou des noms, certaines méthodes sont très bien prouvées<sup><a href="#s29">29</a></sup> :</p>
+  <table>
+    <tr><th>Technique</th><th>En pratique</th><th>Preuve</th></tr>
+    <tr><td><b>Se tester</b></td><td>Fermer le livre et essayer de se rappeler, plutôt que relire.<sup><a href="#s26">26</a>,<a href="#s27">27</a></sup></td><td><span class="preuve forte">très forte</span></td></tr>
+    <tr><td><b>Espacer</b></td><td>Revoir après 1 jour, puis 1 semaine, puis 1 mois.<sup><a href="#s33">33</a></sup></td><td><span class="preuve forte">très forte</span></td></tr>
+    <tr><td><b>Palais de mémoire</b></td><td>Ranger chaque élément dans une pièce de sa maison, puis refaire le trajet en pensée. Des débutants ont plus que doublé les mots retenus en 6 semaines.<sup><a href="#s34">34</a></sup></td><td><span class="preuve forte">forte</span></td></tr>
+    <tr><td><b>Se demander « pourquoi »</b></td><td>Relier l'info à ce qu'on sait déjà.</td><td><span class="preuve moyenne">moyenne</span></td></tr>
+    <tr><td>Surligner, relire</td><td>Les méthodes les plus utilisées…</td><td><span class="preuve faible">faible</span></td></tr>
+  </table>
+  <p class="note" style="margin-top:8px">Pour Méninges : un jeu court chaque jour, c'est déjà de la révision espacée. Et les jeux où il faut retrouver de mémoire, c'est exactement « se tester ».</p>
+
+  <h2 class="sec">Ce que chaque jeu entraîne</h2>
+  <p class="note">Pour tous les jeux, on progresse nettement au jeu lui-même. Voici quelle capacité il fait travailler, et ce qu'on peut raisonnablement en attendre ailleurs.</p>
+  <div id="themes"></div>
+
+  <h2 class="sec">Sources</h2>
+  <p class="note">Toutes ces références ont été vérifiées le 30/11/2026. Les liens mènent à l'article original (souvent en anglais).</p>
+  <ol class="biblio">
+    <li id="s1">Simons D. J. et al. (2016). Do "Brain-Training" Programs Work? <i>Psychological Science in the Public Interest</i>, 17(3). <a href="https://doi.org/10.1177/1529100616661983">doi.org/10.1177/1529100616661983</a></li>
+    <li id="s2">Sala G., Gobet F. (2017). Does Far Transfer Exist? <i>Current Directions in Psychological Science</i>, 26(6). <a href="https://doi.org/10.1177/0963721417712760">doi.org/10.1177/0963721417712760</a></li>
+    <li id="s3">Sala G., Tatlidil K. S., Gobet F. (2018). Video game training does not enhance cognitive ability. <i>Psychological Bulletin</i>, 144(2). <a href="https://doi.org/10.1037/bul0000139">doi.org/10.1037/bul0000139</a></li>
+    <li id="s4">Sala G., Gobet F. (2019). Cognitive Training Does Not Enhance General Cognition. <i>Trends in Cognitive Sciences</i>, 23(1). <a href="https://doi.org/10.1016/j.tics.2018.10.004">doi.org/10.1016/j.tics.2018.10.004</a></li>
+    <li id="s5">Owen A. M. et al. (2010). Putting brain training to the test. <i>Nature</i>, 465. <a href="https://doi.org/10.1038/nature09042">doi.org/10.1038/nature09042</a></li>
+    <li id="s6">Melby-Lervåg M., Hulme C. (2013). Is working memory training effective? <i>Developmental Psychology</i>, 49(2). <a href="https://doi.org/10.1037/a0028228">doi.org/10.1037/a0028228</a></li>
+    <li id="s7">Melby-Lervåg M., Redick T. S., Hulme C. (2016). Working Memory Training Does Not Improve Performance on Measures of Intelligence… <i>Perspectives on Psychological Science</i>, 11(4). <a href="https://doi.org/10.1177/1745691616635612">doi.org/10.1177/1745691616635612</a></li>
+    <li id="s8">Stanford Center on Longevity &amp; Max Planck Institute (2014). A Consensus on the Brain Training Industry from the Scientific Community. <a href="https://longevity.stanford.edu/a-consensus-on-the-brain-training-industry-from-the-scientific-community-2">longevity.stanford.edu</a></li>
+    <li id="s9">Kable J. W. et al. (2017). No Effect of Commercial Cognitive Training on Brain Activity, Choice Behavior, or Cognitive Performance. <i>Journal of Neuroscience</i>, 37(31). <a href="https://doi.org/10.1523/JNEUROSCI.2832-16.2017">doi.org/10.1523/JNEUROSCI.2832-16.2017</a></li>
+    <li id="s10">Butler M. et al. (2018). Does Cognitive Training Prevent Cognitive Decline? <i>Annals of Internal Medicine</i>, 168(1). <a href="https://doi.org/10.7326/M17-1531">doi.org/10.7326/M17-1531</a></li>
+    <li id="s11">Federal Trade Commission (2016). Lumosity to Pay $2 Million to Settle FTC Deceptive Advertising Charges. <a href="https://www.ftc.gov/news-events/press-releases/2016/01/lumosity-pay-2-million-settle-ftc-deceptive-advertising-charges">ftc.gov</a></li>
+    <li id="s12">Lampit A., Hallock H., Valenzuela M. (2014). Computerized Cognitive Training in Cognitively Healthy Older Adults. <i>PLoS Medicine</i>, 11(11). <a href="https://doi.org/10.1371/journal.pmed.1001756">doi.org/10.1371/journal.pmed.1001756</a></li>
+    <li id="s13">Ball K. et al. (2002). Effects of Cognitive Training Interventions With Older Adults (ACTIVE). <i>JAMA</i>, 288(18). <a href="https://doi.org/10.1001/jama.288.18.2271">doi.org/10.1001/jama.288.18.2271</a></li>
+    <li id="s14">Rebok G. W. et al. (2014). Ten-Year Effects of the ACTIVE Cognitive Training Trial. <i>Journal of the American Geriatrics Society</i>, 62(1). <a href="https://doi.org/10.1111/jgs.12607">doi.org/10.1111/jgs.12607</a></li>
+    <li id="s15">Edwards J. D. et al. (2017). Speed of processing training results in lower risk of dementia. <i>Alzheimer's &amp; Dementia: TRCI</i>, 3(4). <a href="https://doi.org/10.1016/j.trci.2017.09.002">doi.org/10.1016/j.trci.2017.09.002</a></li>
+    <li id="s16">Coe N. B. et al. (2026). Impact of cognitive training on claims-based diagnosed dementia over 20 years: evidence from the ACTIVE study. <i>Alzheimer's &amp; Dementia: TRCI</i>, 12. <a href="https://doi.org/10.1002/trc2.70197">doi.org/10.1002/trc2.70197</a></li>
+    <li id="s17">Gates N. J. et al. (2020). Computerised cognitive training for 12 or more weeks for maintaining cognitive function in cognitively healthy people in late life. <i>Cochrane</i>. <a href="https://doi.org/10.1002/14651858.CD012277.pub3">doi.org/10.1002/14651858.CD012277.pub3</a></li>
+    <li id="s18">Gates N. J. et al. (2019). Computerised cognitive training for preventing dementia in people with mild cognitive impairment. <i>Cochrane</i>. <a href="https://doi.org/10.1002/14651858.CD012279.pub2">doi.org/10.1002/14651858.CD012279.pub2</a></li>
+    <li id="s19">Organisation mondiale de la santé (2019). Risk reduction of cognitive decline and dementia: WHO guidelines. <a href="https://www.who.int/publications/i/item/9789241550543">who.int</a> (2e édition 2026 : <a href="https://www.who.int/publications/i/item/9789240123557">who.int</a>)</li>
+    <li id="s20">Livingston G. et al. (2024). Dementia prevention, intervention, and care: 2024 report of the Lancet standing Commission. <i>The Lancet</i>, 404. <a href="https://doi.org/10.1016/S0140-6736(24)01296-0">doi.org/10.1016/S0140-6736(24)01296-0</a></li>
+    <li id="s21">Ngandu T. et al. (2015). A 2 year multidomain intervention… (FINGER). <i>The Lancet</i>, 385. <a href="https://doi.org/10.1016/S0140-6736(15)60461-5">doi.org/10.1016/S0140-6736(15)60461-5</a></li>
+    <li id="s22">Erickson K. I. et al. (2011). Exercise training increases size of hippocampus and improves memory. <i>PNAS</i>, 108(7). <a href="https://doi.org/10.1073/pnas.1015950108">doi.org/10.1073/pnas.1015950108</a></li>
+    <li id="s23">Northey J. M. et al. (2018). Exercise interventions for cognitive function in adults older than 50. <i>British Journal of Sports Medicine</i>, 52(3). <a href="https://doi.org/10.1136/bjsports-2016-096587">doi.org/10.1136/bjsports-2016-096587</a></li>
+    <li id="s24">SPRINT MIND Investigators (2019). Effect of Intensive vs Standard Blood Pressure Control on Probable Dementia. <i>JAMA</i>, 321(6). <a href="https://doi.org/10.1001/jama.2018.21442">doi.org/10.1001/jama.2018.21442</a></li>
+    <li id="s25">Lin F. R. et al. (2023). Hearing intervention versus health education control to reduce cognitive decline (ACHIEVE). <i>The Lancet</i>, 402. <a href="https://doi.org/10.1016/S0140-6736(23)01406-X">doi.org/10.1016/S0140-6736(23)01406-X</a></li>
+    <li id="s26">Roediger H. L., Karpicke J. D. (2006). Test-Enhanced Learning. <i>Psychological Science</i>, 17(3). <a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">doi.org/10.1111/j.1467-9280.2006.01693.x</a></li>
+    <li id="s27">Rowland C. A. (2014). The effect of testing versus restudy on retention. <i>Psychological Bulletin</i>, 140(6). <a href="https://doi.org/10.1037/a0037559">doi.org/10.1037/a0037559</a></li>
+    <li id="s28">Adesope O. O. et al. (2017). Rethinking the Use of Tests: A Meta-Analysis of Practice Testing. <i>Review of Educational Research</i>, 87(3). <a href="https://doi.org/10.3102/0034654316689306">doi.org/10.3102/0034654316689306</a></li>
+    <li id="s29">Dunlosky J. et al. (2013). Improving Students' Learning With Effective Learning Techniques. <i>Psychological Science in the Public Interest</i>, 14(1). <a href="https://doi.org/10.1177/1529100612453266">doi.org/10.1177/1529100612453266</a></li>
+    <li id="s30">Park D. C. et al. (2014). The Impact of Sustained Engagement on Cognitive Function in Older Adults: The Synapse Project. <i>Psychological Science</i>, 25(1). <a href="https://doi.org/10.1177/0956797613499592">doi.org/10.1177/0956797613499592</a></li>
+    <li id="s31">Rasch B., Born J. (2013). About Sleep's Role in Memory. <i>Physiological Reviews</i>, 93(2). <a href="https://doi.org/10.1152/physrev.00032.2012">doi.org/10.1152/physrev.00032.2012</a></li>
+    <li id="s32">Lehtonen M. et al. (2018). Is bilingualism associated with enhanced executive functioning in adults? <i>Psychological Bulletin</i>, 144(4). <a href="https://doi.org/10.1037/bul0000142">doi.org/10.1037/bul0000142</a></li>
+    <li id="s33">Cepeda N. J. et al. (2006). Distributed practice in verbal recall tasks. <i>Psychological Bulletin</i>, 132(3). <a href="https://doi.org/10.1037/0033-2909.132.3.354">doi.org/10.1037/0033-2909.132.3.354</a></li>
+    <li id="s34">Dresler M. et al. (2017). Mnemonic Training Reshapes Brain Networks to Support Superior Memory. <i>Neuron</i>, 93(5). <a href="https://doi.org/10.1016/j.neuron.2017.02.003">doi.org/10.1016/j.neuron.2017.02.003</a></li>
+    <li id="s35">Ashcraft M. H. (2002). Math Anxiety: Personal, Educational, and Cognitive Consequences. <i>Current Directions in Psychological Science</i>, 11(5). <a href="https://doi.org/10.1111/1467-8721.00196">doi.org/10.1111/1467-8721.00196</a></li>
+    <li id="s36">Scarpina F., Tagini S. (2017). The Stroop Color and Word Test. <i>Frontiers in Psychology</i>, 8. <a href="https://doi.org/10.3389/fpsyg.2017.00557">doi.org/10.3389/fpsyg.2017.00557</a></li>
+    <li id="s37">Karbach J., Verhaeghen P. (2014). Making Working Memory Work: A Meta-Analysis of Executive-Control and Working Memory Training in Older Adults. <i>Psychological Science</i>, 25(11). <a href="https://doi.org/10.1177/0956797614548725">doi.org/10.1177/0956797614548725</a></li>
+    <li id="s38">Tombaugh T. N. (2004). Trail Making Test A and B: Normative data stratified by age and education. <i>Archives of Clinical Neuropsychology</i>, 19(2). <a href="https://doi.org/10.1016/S0887-6177(03)00039-8">doi.org/10.1016/S0887-6177(03)00039-8</a></li>
+    <li id="s39">Melby-Lervåg M., Lyster S.-A. H., Hulme C. (2012). Phonological skills and their role in learning to read. <i>Psychological Bulletin</i>, 138(2). <a href="https://doi.org/10.1037/a0026744">doi.org/10.1037/a0026744</a></li>
+    <li id="s40">Rayner K. et al. (2016). So Much to Read, So Little Time: How Do We Read, and Can Speed Reading Help? <i>Psychological Science in the Public Interest</i>, 17(1). <a href="https://doi.org/10.1177/1529100615623267">doi.org/10.1177/1529100615623267</a></li>
+    <li id="s41">Marulis L. M., Neuman S. B. (2010). The Effects of Vocabulary Intervention on Young Children's Word Learning. <i>Review of Educational Research</i>, 80(3). <a href="https://doi.org/10.3102/0034654310377087">doi.org/10.3102/0034654310377087</a> (étude sur des enfants)</li>
+    <li id="s42">Peters E. et al. (2006). Numeracy and Decision Making. <i>Psychological Science</i>, 17(5). <a href="https://doi.org/10.1111/j.1467-9280.2006.01720.x">doi.org/10.1111/j.1467-9280.2006.01720.x</a></li>
+    <li id="s43">Schneider M. et al. (2018). Associations of Number Line Estimation With Mathematical Competence. <i>Child Development</i>, 89(5). <a href="https://doi.org/10.1111/cdev.13068">doi.org/10.1111/cdev.13068</a> (étude sur des enfants)</li>
+    <li id="s44">Baddeley A. (2003). Working memory: looking back and looking forward. <i>Nature Reviews Neuroscience</i>, 4(10). <a href="https://doi.org/10.1038/nrn1201">doi.org/10.1038/nrn1201</a></li>
+    <li id="s45">Monsell S. (2003). Task switching. <i>Trends in Cognitive Sciences</i>, 7(3). <a href="https://doi.org/10.1016/S1364-6613(03)00028-7">doi.org/10.1016/S1364-6613(03)00028-7</a></li>
+  </ol>
+  <p class="note">Cette page résume des études scientifiques. Ce n'est pas un avis médical : en cas d'inquiétude pour ta mémoire, parles-en à ton médecin.</p>
+  </div>
+</div>
+
+<script src="../commun/commun.js"></script>
+<script>
+// Ce que chaque jeu entraîne, et ce que la science en dit. Les numéros renvoient aux sources en bas de page.
+const SCIENCE = {
+  "memoire-mots":      { entraine: "La mémoire des événements et l'effort de se rappeler.", science: "Se forcer à retrouver une information est une des façons les mieux prouvées de la retenir. Ce qui se transfère, c'est la stratégie (par exemple le palais de mémoire), pas une « mémoire plus forte » en général.", src: [26, 34, 17] },
+  "maison-qui-compte": { entraine: "La mémoire de travail : le bloc-notes mental qu'on corrige sans arrêt.", science: "Ce type d'entraînement fait progresser sur des tâches proches, mais pas l'intelligence générale. Chez les seniors, les gains proches sont réels et les gains lointains faibles.", src: [7, 37] },
+  "la-commande":       { entraine: "La mémoire de travail auditive : garder en tête ce qu'on vient d'entendre.", science: "Cette « boucle » des sons est au cœur de la mémoire de travail. Les progrès restent surtout proches du jeu. Rappel utile : bien entendre compte beaucoup, la perte d'audition est un grand facteur de risque.", src: [44, 7, 20] },
+  "couleurs-piegees":  { entraine: "L'inhibition : bloquer le réflexe (lire le mot) pour donner la bonne réponse (la couleur).", science: "C'est un test très utilisé par les neuropsychologues pour mesurer cette capacité. S'y entraîner améliore le score au test, sans effet démontré sur le contrôle de soi au quotidien.", src: [36, 1] },
+  "suis-la-consigne":  { entraine: "La flexibilité mentale : passer d'une règle à l'autre.", science: "Changer de règle a toujours un « coût » : on ralentit et on se trompe juste après le changement. L'entraînement réduit ce coût dans le jeu, mais le transfert ailleurs reste faible.", src: [45, 37] },
+  "ordre-nombres":     { entraine: "La recherche visuelle et la vitesse de traitement, comme le « Trail Making Test » des médecins.", science: "La vitesse est le domaine qui a le meilleur signal à long terme (étude ACTIVE). Mais ACTIVE utilisait un exercice visuel précis : rien ne garantit qu'un autre jeu de vitesse ait le même effet.", src: [38, 15, 16] },
+  "syllabes":          { entraine: "L'écoute des sons de la langue : découper un mot en syllabes.", science: "C'est une capacité clé pour l'enfant qui apprend à lire. Pour un adulte bon lecteur, c'est surtout un exercice d'attention aux sons, utile en poésie ou pour une langue étrangère.", src: [39] },
+  "le-bon-accord":     { entraine: "L'orthographe grammaticale : homophones, accords, participes passés.", science: "Ici, on apprend un vrai savoir, et ce qui est appris est utilisable. Pour le garder, l'idéal est de revoir les mêmes pièges à intervalles espacés.", src: [29, 33] },
+  "le-mot-precis":     { entraine: "Le vocabulaire : choisir le mot juste au lieu d'un mot vague.", science: "Travailler le vocabulaire fait nettement progresser sur les mots travaillés. La meilleure synthèse porte sur des enfants. Lire beaucoup reste le meilleur moyen d'enrichir son vocabulaire.", src: [41, 40] },
+  "le-faux-ami":       { entraine: "Le sens précis des mots qui se ressemblent (conjecture / conjoncture).", science: "Un vrai savoir de la langue : on retient la différence, surtout en se testant et en revoyant plus tard.", src: [29, 26] },
+  "conjugue-vite":     { entraine: "La conjugaison : le bon temps, la bonne forme.", science: "Un vrai savoir, directement utile pour écrire. Le test et la répétition espacée sont les meilleures façons de le fixer.", src: [29, 33] },
+  "calcul-eclair":     { entraine: "La fluidité en calcul et la mémoire de travail (garder les retenues).", science: "S'entraîner au calcul rend plus rapide en calcul : c'est un apprentissage réel. Si le chrono stresse, ce n'est pas grave : le stress gêne la mémoire de travail, il vaut mieux viser la justesse d'abord.", src: [35] },
+  "bonne-affaire":     { entraine: "La numératie : être à l'aise avec les chiffres de la vie courante (soldes, pourcentages, partage).", science: "Les personnes plus à l'aise avec les chiffres prennent de meilleures décisions et se font moins piéger par la présentation d'une offre.", src: [42] },
+  "ordre-de-grandeur": { entraine: "L'estimation : avoir le bon ordre d'idée sans calculer exactement.", science: "Bien estimer les grandeurs va de pair avec les compétences en maths (études surtout chez l'enfant). Très utile au quotidien pour repérer une erreur ou une arnaque.", src: [43, 42] },
+  "lecture-rapide":    { entraine: "La vitesse de lecture, en gardant la compréhension.", science: "On ne peut pas tout avoir : plus on lit vite, moins on comprend. Les méthodes de « lecture rapide » font surtout survoler le texte. Le jeu est utile justement parce qu'il vérifie qu'on a compris. Lire beaucoup reste le meilleur moyen de lire plus vite.", src: [40] },
+  "idee-principale":   { entraine: "La compréhension : séparer l'essentiel des détails.", science: "Une compétence utile partout. Savoir résumer aide à comprendre, mais pour retenir, se tester marche mieux que résumer.", src: [29, 40] },
+  "bien-entendu":      { entraine: "L'écoute attentive et la mémoire de travail auditive.", science: "Comprendre un message entendu sollicite la boucle des sons de la mémoire de travail. Les progrès restent surtout dans le jeu. Et bien entendre protège le cerveau : il faut faire contrôler son audition.", src: [44, 20, 25] }
+};
+const THEME_TEXTE = {
+  memoire: "S'entraîner à se rappeler est la meilleure façon de mieux retenir ce qu'on veut retenir.",
+  attention: "Ces jeux sollicitent le « chef d'orchestre » du cerveau, même si les progrès restent surtout dans le jeu.",
+  vitesse: "La vitesse de traitement est ce qui baisse le plus tôt avec l'âge, et c'est la seule capacité pour laquelle une grande étude suggère un bénéfice à long terme.",
+  langage: "Ici on apprend un vrai savoir, qui sert directement pour écrire et parler.",
+  calcul: "Être à l'aise avec les chiffres aide à prendre de meilleures décisions au quotidien (budget, soldes, santé).",
+  lecture: "Comprendre ce qu'on lit et entend sert partout. Ça progresse surtout en lisant beaucoup et en vérifiant ce qu'on a compris."
+};
+const M = Meninges, e = M.echap;
+const sup = l => "<sup>" + l.map(n => `<a href="#s${n}">${n}</a>`).join(",") + "</sup>";
+document.getElementById("themes").innerHTML = M.THEMES.map(th => {
+  const exos = M.EXERCICES.filter(x => x.theme === th.id && SCIENCE[x.slug]);
+  if (!exos.length) return "";
+  return `<h3>${e(th.nom)}</h3><p>${e(THEME_TEXTE[th.id] || th.resume)}</p><div class="jeux">` + exos.map(x => {
+    const s = SCIENCE[x.slug];
+    return `<div class="jeu" id="${x.slug}" style="--c:${x.couleur}"><h4><a href="../exercices/${x.slug}/">${e(x.nom)}</a></h4>
+      <p><b>Entraîne :</b> ${e(s.entraine)}</p><p><b>La science :</b> ${e(s.science)}${sup(s.src)}</p></div>`;
+  }).join("") + "</div>";
+}).join("");
+</script>
+</body>
+</html>

@@ -97,3 +97,49 @@ window.MOTS_SYLLABES = [
   ["instabilité",5,"ins·ta·bi·li·té"], ["visibilité",5,"vi·si·bi·li·té"], ["disponibilité",6,"dis·po·ni·bi·li·té"], ["compatibilité",6,"com·pa·ti·bi·li·té"],
   ["vulnérabilité",6,"vul·né·ra·bi·li·té"], ["généralité",5,"gé·né·ra·li·té"]
 ];
+
+// Mots « pièges » (à partir du niveau 4) : l'écrit laisse croire à plus de syllabes qu'on n'en entend.
+// [mot, nombre de syllabes orales, découpage, explication en une ligne].
+// Uniquement des cas sans débat en français standard : lettres muettes, « -ent » muet des verbes,
+// groupes de lettres qui font un seul son. Pas de diérèse (li·on / lion) ni de « e » muet intérieur, qui varient selon les gens.
+(function () {
+  const ENT = "Le « -ent » final d'un verbe (ils chantent) ne se prononce pas.";
+  const IENT = "Dans « ils crient », « -ient » se dit « i » : le « -ent » du verbe est muet.";
+  (typeof window !== "undefined" ? window : globalThis).PIEGES_SYLLABES = [
+    // 1 syllabe
+    ["chantent",1,"chantent",ENT], ["parlent",1,"parlent",ENT], ["dansent",1,"dansent",ENT], ["marchent",1,"marchent",ENT],
+    ["pleurent",1,"pleurent",ENT], ["dorment",1,"dorment",ENT], ["aiment",1,"aiment",ENT], ["pensent",1,"pensent",ENT],
+    ["cherchent",1,"cherchent",ENT], ["mangent",1,"mangent",ENT], ["crient",1,"crient",IENT], ["rient",1,"rient",IENT],
+    ["femme",1,"femme","On dit « fam » : le « e » final est muet."],
+    ["paon",1,"paon","« aon » se prononce « an » : un seul son."],
+    ["faon",1,"faon","« aon » se prononce « an » : un seul son."],
+    ["temps",1,"temps","Le « p » et le « s » finaux sont muets."],
+    ["doigt",1,"doigt","Le « g » et le « t » sont muets : on dit « doi »."],
+    ["poids",1,"poids","Le « d » et le « s » sont muets : on dit « poi »."],
+    ["corps",1,"corps","Le « p » et le « s » sont muets : on dit « cor »."],
+    ["œil",1,"œil","« œil » se dit d'un seul son, « euil »."],
+    ["yeux",1,"yeux","« yeux » se dit d'un seul son, « yeu »."],
+    ["eau",1,"eau","Trois lettres, un seul son : « o »."],
+    ["rythme",1,"rythme","On dit « ritm » : le « h » et le « e » final sont muets."],
+    // 2 syllabes
+    ["oignon",2,"oi·gnon","Ici, « oi » se prononce « o » : on dit « o·gnon »."],
+    ["sculpteur",2,"sculp·teur","Le « p » est muet : on dit « scul·teur »."],
+    ["baptême",2,"bap·tême","Le « p » est muet : on dit « ba·tême »."],
+    ["compter",2,"comp·ter","Le « p » est muet : on dit « con·té »."],
+    ["album",2,"al·bum","« um » se prononce « ome » : « al·bome »."],
+    ["accueil",2,"ac·cueil","« cueil » se dit d'un seul son, « keuil »."],
+    ["orgueil",2,"or·gueil","« gueil » se dit d'un seul son, « gueuil »."],
+    ["orchestre",2,"or·chestre","« ch » se dit « k » et le « e » final est muet : « or·kestr »."],
+    ["travaillent",2,"tra·vaillent",ENT], ["racontent",2,"ra·content",ENT], ["dessinent",2,"des·sinent",ENT],
+    ["habitent",2,"ha·bitent",ENT], ["écrivent",2,"é·crivent",ENT], ["accueillent",2,"ac·cueillent",ENT],
+    ["oublient",2,"ou·blient",IENT], ["copient",2,"co·pient",IENT], ["confient",2,"con·fient",IENT],
+    // 3 syllabes
+    ["téléphonent",3,"té·lé·phonent",ENT], ["imaginent",3,"i·ma·ginent",ENT],
+    ["étudient",3,"é·tu·dient",IENT], ["vérifient",3,"vé·ri·fient",IENT],
+    ["simplifient",3,"sim·pli·fient",IENT], ["multiplient",3,"mul·ti·plient",IENT],
+    ["psychologue",3,"psy·cho·logue","« psy » ne fait qu'une syllabe et le « e » final est muet."],
+    ["asthmatique",3,"asth·ma·tique","Le « th » est muet : on dit « as·ma·tique »."],
+    // 4 syllabes
+    ["photographient",4,"pho·to·gra·phient",IENT], ["électrifient",4,"é·lec·tri·fient",IENT]
+  ];
+})();

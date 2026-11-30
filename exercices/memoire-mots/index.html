@@ -25,7 +25,7 @@
 
   .info .alerte { color: var(--faux); }
 
-  /* Grille des 24 mots */
+  /* Grille des mots (15 à 27 selon le niveau) */
   .grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; list-style: none; margin: 0; padding: 0; }
   @media (min-width: 480px) { .grille { grid-template-columns: repeat(4, 1fr); gap: 8px; } }
   .grille li {
@@ -34,6 +34,10 @@
     font: 600 1.05rem/1.15 var(--f-display); overflow-wrap: anywhere;
   }
   @media (max-height: 600px) { .grille li { min-height: 38px; } }
+  /* 27 mots : grille plus serrée pour tenir sans défiler sur petit écran */
+  .grille.dense { gap: 5px; }
+  .grille.dense li { min-height: 40px; }
+  @media (max-height: 600px) { .grille.dense li { min-height: 33px; font-size: 1rem; } }
 
   /* Rappel */
   .saisie { display: flex; gap: 8px; }
@@ -82,8 +86,9 @@
   <!-- 1. Intro -->
   <section class="ecran" id="intro">
     <h2>Mémoire de mots</h2>
-    <p>Tu as 2 minutes pour retenir 24 mots. Ensuite ils disparaissent, et tu as 3 minutes pour écrire tous ceux dont tu te souviens.</p>
+    <p id="regle">Tu as 2 minutes pour retenir 24 mots. Ensuite ils disparaissent, et tu as 3 minutes pour écrire tous ceux dont tu te souviens.</p>
     <p>Les accents, les majuscules et les pluriels ne comptent pas.</p>
+    <p id="niveau-intro"></p>
     <p id="record-intro"></p>
     <div class="actions"><button class="btn principal" id="b-commencer" type="button">Commencer</button></div>
   </section>
@@ -93,7 +98,7 @@
 
   <!-- 3a. Mémorisation -->
   <section class="ecran" id="memo" hidden>
-    <div class="info"><span>Retiens ces 24 mots</span><span id="chrono-memo">2:00</span></div>
+    <div class="info"><span id="titre-memo">Retiens ces 24 mots</span><span id="chrono-memo">2:00</span></div>
     <div class="progression"><i id="barre-memo"></i></div>
     <ul class="grille" id="grille" aria-label="Mots à retenir"></ul>
     <div class="actions"><button class="btn principal" id="b-fini-memo" type="button">J'ai fini</button></div>
@@ -121,8 +126,9 @@
     <div class="score" id="score"></div>
     <div><span class="record" id="badge-record" hidden>Nouveau record</span></div>
     <p class="detail" id="detail"></p>
+    <p class="detail" id="evolution"></p>
     <div class="legende"><span><i class="l-oui"></i>retrouvé</span><span><i class="l-non"></i>oublié</span></div>
-    <ul class="grille bilan" id="bilan" aria-label="Les 24 mots"></ul>
+    <ul class="grille bilan" id="bilan" aria-label="Les mots de la liste"></ul>
     <div class="actions">
       <button class="btn principal" id="b-rejouer" type="button">Rejouer</button>
       <a class="btn" href="../../../" style="text-align:center;text-decoration:none">Autres exercices</a>
@@ -136,18 +142,24 @@
 <script>
 const SLUG = "memoire-mots";
 const M = Meninges, L = MemoireMots;
-const NB_MOTS = 24, DUREE_MEMO = 120000, DUREE_RAPPEL = 180000;
+const DUREE_RAPPEL = 180000;
+let NB_MOTS = 24, DUREE_MEMO = 120000; // fixés par le niveau au début de chaque partie
 const $ = id => document.getElementById(id);
 
 let mots = [], index = null, trouves = new Set(), ordreTrouves = [], intrus = new Set();
 let arreterMinuteur = null, debutRappel = 0, tempsMemo = 0, debutMemo = 0, timerMessage = null, finie = false;
 
 const pluriel = n => n + (n > 1 ? " mots" : " mot");
+// « 2 minutes », « 1 min 50 »
+const duree = ms => { const s = Math.round(ms / 1000), m = Math.floor(s / 60), r = s % 60; return r ? m + " min " + String(r).padStart(2, "0") : m + (m > 1 ? " minutes" : " minute"); };
 const mmss = ms => { const s = Math.ceil(ms / 1000); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
 
 function afficherRecord() {
   const r = M.meilleur(SLUG);
-  $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + pluriel(r) + " sur " + NB_MOTS + ".";
+  $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + pluriel(r) + ".";
+  const rg = L.reglages(M.niveau(SLUG));
+  $("niveau-intro").textContent = M.texteNiveau(SLUG) + ".";
+  $("regle").textContent = "Tu as " + duree(rg.memo) + " pour retenir " + rg.nb + " mots. Ensuite ils disparaissent, et tu as 3 minutes pour écrire tous ceux dont tu te souviens.";
 }
 
 // Minuteur : appelle tic(reste) régulièrement, puis fin(). Renvoie une fonction d'arrêt.
@@ -170,7 +182,12 @@ function afficherTemps(elChrono, elBarre, reste, duree) {
 
 function commencer() {
   stopMinuteur();
+  const rg = L.reglages(M.niveau(SLUG));
+  NB_MOTS = rg.nb; DUREE_MEMO = rg.memo;
   mots = L.tirerMots(MOTS_MEMOIRE, NB_MOTS, M.melanger);
+  $("titre-memo").textContent = "Retiens ces " + NB_MOTS + " mots";
+  $("grille").classList.toggle("dense", NB_MOTS > 24);
+  $("bilan").classList.toggle("dense", NB_MOTS > 24);
   index = L.creerIndex(mots);
   trouves = new Set(); ordreTrouves = []; intrus = new Set(); finie = false;
   $("grille").innerHTML = mots.map(m => "<li>" + M.echap(m) + "</li>").join("");
@@ -248,11 +265,11 @@ function terminer() {
   $("champ").blur();
   const score = trouves.size;
   const duree = Math.min(M.maintenant() - debutRappel, DUREE_RAPPEL);
-  const r = M.enregistrer(SLUG, score);
+  const r = M.enregistrer(SLUG, score, L.reussite(score, NB_MOTS));
 
   $("score").innerHTML = M.echap(String(score)) + "<small>" + (score > 1 ? "mots" : "mot") + " sur " + NB_MOTS + "</small>";
   $("badge-record").hidden = !r.record;
-  $("titre-resultat").textContent = score === NB_MOTS ? "Sans faute !" : score >= 16 ? "Superbe mémoire !" : score >= 10 ? "Bien joué !" : "Terminé !";
+  $("titre-resultat").textContent = score === NB_MOTS ? "Sans faute !" : score >= NB_MOTS * 0.66 ? "Superbe mémoire !" : score >= NB_MOTS * 0.4 ? "Bien joué !" : "Terminé !";
 
   const phrases = [];
   phrases.push("Mémorisation en " + mmss(tempsMemo) + ", rappel en " + mmss(duree) + ".");
@@ -262,6 +279,7 @@ function terminer() {
   if (intrus.size) phrases.push(intrus.size > 1 ? intrus.size + " mots proposés n'étaient pas dans la liste." : "1 mot proposé n'était pas dans la liste.");
   if (!r.record && !r.premier && r.meilleur !== null) phrases.push("Ton record : " + pluriel(r.meilleur) + ".");
   $("detail").textContent = phrases.join(" ");
+  $("evolution").textContent = M.texteEvolution(r);
 
   $("bilan").innerHTML = mots.map(m => {
     const ok = trouves.has(m);

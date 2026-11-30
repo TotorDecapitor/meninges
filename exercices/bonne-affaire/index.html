@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bonne affaire · Méninges</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Méninges">
+<link rel="apple-touch-icon" href="../../icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icones/favicon-32.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../commun/style.css">
+<style>
+  :root { --exo: #c0392b; }
+  html, body { touch-action: manipulation; }
+  /* Pendant la partie, l'en-tête est masqué pour laisser la place (pas de défilement sur petit écran) */
+  body.en-jeu .barre { display: none; }
+  body.en-jeu .app { height: 100%; padding-block: 8px 10px; }
+
+  #jeu { justify-content: flex-start; gap: 10px; min-height: 0; }
+  #jeu .info, #jeu .progression, .reponses, .pave { flex: none; }
+  #chrono-barre { transition: none; }
+  #chrono-barre.urgent { background: var(--faux); }
+  .enonce {
+    flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 14px 16px;
+  }
+  .enonce .texte { color: var(--ink); font-size: 1.08rem; line-height: 1.45; text-wrap: pretty; }
+  .enonce .question { font-family: var(--f-display); font-weight: 800; font-size: 1.25rem; line-height: 1.25; color: var(--exo-texte); }
+  .saisie {
+    align-self: center; min-width: 5ch; min-height: 1.3em; padding: 0 6px; font-family: var(--f-display); font-weight: 800;
+    font-size: 2.2rem; line-height: 1.3; text-align: center; font-variant-numeric: tabular-nums; border-bottom: 3px solid var(--line);
+  }
+  .saisie.bon { color: var(--bon); border-color: var(--bon); }
+  .saisie.faux { color: var(--faux); border-color: var(--faux); }
+  .retour { margin-top: auto; font-size: .95rem; line-height: 1.4; }
+  .retour b { display: block; font-size: 1rem; }
+  .retour.ok b { color: var(--bon); } .retour.ko b { color: var(--faux); }
+  .retour span { color: var(--muted); }
+  .retour .val-bon { font-style: normal; color: var(--bon); margin-left: 6px; }
+
+  .reponses .reponse { font-size: 1.35rem; min-height: 58px; padding: 6px 8px; font-variant-numeric: tabular-nums; }
+  .reponses.liste { --cols: 1; }
+  .reponses.liste .reponse { font: 700 1.05rem var(--f-body); min-height: 52px; text-align: left; padding: 8px 16px; }
+  .reponse:disabled { cursor: default; }
+  .reponse:disabled:not(.bon):not(.faux) { opacity: .5; color: var(--ink); }
+  .pave button { color: var(--ink); user-select: none; -webkit-user-select: none; }
+  .pave button.ok { color: var(--on-color); }
+  @media (prefers-color-scheme: dark) { .enonce .question { color: var(--exo-texte); } }
+  @media (max-height: 640px) {
+    .pave button { height: 48px; }
+    .pave { gap: 6px; }
+    .enonce { padding: 10px 12px; gap: 6px; }
+    .enonce .texte { font-size: 1rem; line-height: 1.38; }
+    .enonce .question { font-size: 1.1rem; }
+    .saisie { font-size: 1.8rem; }
+    .reponses .reponse { min-height: 52px; }
+    .reponses.liste .reponse { min-height: 48px; }
+    .retour { font-size: .88rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barre">
+    <a class="retour" href="../../../">← Méninges</a>
+    <h1><span>Bonne affaire</span></h1>
+  </div>
+
+  <section class="ecran" id="intro">
+    <h2>Bonne affaire</h2>
+    <p>10 petits problèmes d'argent du quotidien : soldes, pourboire, addition à partager, monnaie à rendre, prix au kilo… Calcule de tête et réponds avant la fin du temps.</p>
+    <p id="niveau-intro"></p>
+    <p id="record-intro"></p>
+    <div class="actions"><button class="btn principal" id="b-commencer" type="button">Commencer</button></div>
+  </section>
+
+  <section class="ecran" id="decompte" hidden><div class="compte" id="compte"></div></section>
+
+  <section class="ecran" id="jeu" hidden>
+    <div class="info"><span id="etape">Question 1 / 10</span><span id="bilan">0 bonne</span></div>
+    <div class="progression"><i id="chrono-barre" style="width:100%"></i></div>
+    <div class="carte enonce" id="enonce">
+      <div class="texte" id="texte"></div>
+      <div class="question" id="question"></div>
+      <div class="saisie" id="saisie" hidden aria-label="Ta réponse"></div>
+      <p class="retour" id="retour" aria-live="polite"></p>
+    </div>
+    <div class="reponses" id="choix"></div>
+    <div class="pave" id="pave" hidden>
+      <button type="button" data-t="1">1</button><button type="button" data-t="2">2</button><button type="button" data-t="3">3</button>
+      <button type="button" data-t="4">4</button><button type="button" data-t="5">5</button><button type="button" data-t="6">6</button>
+      <button type="button" data-t="7">7</button><button type="button" data-t="8">8</button><button type="button" data-t="9">9</button>
+      <button type="button" data-t="effacer" aria-label="Effacer">⌫</button><button type="button" data-t="0">0</button><button type="button" class="ok" data-t="ok">OK</button>
+    </div>
+  </section>
+
+  <section class="ecran" id="resultat" hidden>
+    <h2 id="titre-resultat">Terminé !</h2>
+    <div class="score" id="score"></div>
+    <div><span class="record" id="badge-record" hidden>Nouveau record</span></div>
+    <p class="detail" id="detail"></p>
+    <p class="detail" id="evolution"></p>
+    <div class="actions">
+      <button class="btn principal" id="b-rejouer" type="button">Rejouer</button>
+      <a class="btn" href="../../../" style="text-align:center;text-decoration:none">Autres exercices</a>
+    </div>
+  </section>
+</div>
+
+<script src="../../commun/commun.js"></script>
+<script src="logique.js"></script>
+<script>
+const SLUG = "bonne-affaire";
+const M = Meninges, B = BonneAffaire;
+const NB = B.NB_QUESTIONS;
+const $ = id => document.getElementById(id);
+// Typographie française : espace insécable avant ; : ! ? (évite « ? » seul en début de ligne)
+const fr = t => String(t).replace(/ ([;:!?])/g, " $1");
+
+let questions = [], i = 0, bonnes = 0, saisie = "", attente = false, enJeu = false;
+let debutQ = 0, dureeQ = 0, raf = 0, minuteur = 0;
+
+function afficherIntro() {
+  const r = M.meilleur(SLUG);
+  $("niveau-intro").textContent = M.texteNiveau(SLUG) + " · " + B.tempsQuestion(M.niveau(SLUG)) + " s par question.";
+  $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + M.formatScore(SLUG, r);
+}
+
+function commencer() {
+  clearTimeout(minuteur); cancelAnimationFrame(raf);
+  enJeu = false;
+  M.montrer("decompte");
+  M.compteARebours($("compte"), demarrer);
+}
+
+function demarrer() {
+  const n = M.niveau(SLUG);
+  questions = B.genererPartie(n);
+  dureeQ = B.tempsQuestion(n) * 1000;
+  i = 0; bonnes = 0;
+  document.body.classList.add("en-jeu");
+  M.montrer("jeu");
+  enJeu = true;
+  afficherQuestion();
+}
+
+const accordBonnes = n => n + (n > 1 ? " bonnes" : " bonne");
+
+function afficherQuestion() {
+  const q = questions[i];
+  attente = false; saisie = "";
+  $("etape").textContent = "Question " + (i + 1) + " / " + NB;
+  $("bilan").textContent = accordBonnes(bonnes);
+  $("texte").textContent = fr(q.enonce);
+  $("question").textContent = fr(q.question);
+  $("retour").textContent = ""; $("retour").className = "retour";
+  const zone = $("choix");
+  zone.innerHTML = "";
+  if (q.mode === "pave") {
+    zone.hidden = true; $("pave").hidden = false;
+    $("saisie").hidden = false; $("saisie").className = "saisie";
+    majSaisie();
+  } else {
+    zone.hidden = false; $("pave").hidden = true; $("saisie").hidden = true;
+    zone.classList.toggle("liste", q.type === "kilo");
+    q.choix.forEach((c, k) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "reponse"; b.textContent = fr(c);
+      b.onclick = () => repondre(k);
+      zone.appendChild(b);
+    });
+  }
+  debutQ = M.maintenant();
+  $("chrono-barre").classList.remove("urgent");
+  cancelAnimationFrame(raf);
+  tic();
+}
+
+function tic() {
+  if (!enJeu || attente) return;
+  const reste = Math.max(0, dureeQ - (M.maintenant() - debutQ));
+  $("chrono-barre").style.width = (reste / dureeQ * 100) + "%";
+  $("chrono-barre").classList.toggle("urgent", reste < 4000);
+  if (reste <= 0) { repondre(null); return; }
+  raf = requestAnimationFrame(tic);
+}
+
+function majSaisie() { $("saisie").textContent = (saisie || "…") + " €"; }
+
+function taper(t) {
+  if (!enJeu || attente || questions[i].mode !== "pave") return;
+  if (t === "effacer") { saisie = saisie.slice(0, -1); majSaisie(); return; }
+  if (t === "ok") { if (saisie) repondre(Number(saisie) * 100); return; }
+  if (saisie.length >= 4 || (saisie === "" && t === "0")) return;
+  saisie += t; majSaisie();
+}
+
+// k : index du choix, montant en centimes (pavé), ou null si le temps est écoulé
+function repondre(k) {
+  if (!enJeu || attente) return;
+  attente = true;
+  cancelAnimationFrame(raf);
+  const q = questions[i];
+  let juste;
+  if (q.mode === "pave") {
+    juste = k !== null && k === q.reponse;
+    const s = $("saisie");
+    s.className = "saisie " + (juste ? "bon" : "faux");
+    // Ta réponse reste affichée (en rouge si fausse) ; la bonne s'affiche en vert dans le retour
+    s.textContent = k === null ? (saisie || "…") + " €" : B.euros(k);
+  } else {
+    juste = k === q.bonne;
+    const boutons = [...$("choix").children];
+    boutons.forEach(b => { b.disabled = true; });
+    boutons[q.bonne].classList.add("bon");
+    if (!juste && k !== null) boutons[k].classList.add("faux");
+  }
+  if (juste) { bonnes++; M.vibrer(15); }
+  else { M.vibrer([40, 60, 40]); $("enonce").classList.remove("flash-faux"); void $("enonce").offsetWidth; $("enonce").classList.add("flash-faux"); }
+  const r = $("retour");
+  r.className = "retour " + (juste ? "ok" : "ko");
+  const titre = juste ? "Bonne réponse !" : k === null ? "Temps écoulé !" : "Raté !";
+  const bonneVal = !juste && q.mode === "pave" ? " <em class=\"val-bon\">Réponse : " + M.echap(B.euros(q.reponse)) + "</em>" : "";
+  r.innerHTML = "<b>" + titre + bonneVal + "</b><span>" + M.echap(fr(q.corrige)) + "</span>";
+  $("bilan").textContent = accordBonnes(bonnes);
+  minuteur = setTimeout(suivante, juste ? 1800 : 3400);
+}
+
+function suivante() {
+  $("enonce").classList.remove("flash-faux");
+  i++;
+  if (i < NB) afficherQuestion(); else terminer();
+}
+
+function terminer() {
+  enJeu = false;
+  document.body.classList.remove("en-jeu");
+  const r = M.enregistrer(SLUG, bonnes, bonnes / NB);
+  const titres = ["On s'y remet ?", "On s'y remet ?", "On s'y remet ?", "Pas mal !", "Pas mal !", "Bien joué !", "Bien joué !", "Très bien !", "Très bien !", "Excellent !", "Parfait !"];
+  $("titre-resultat").textContent = titres[bonnes];
+  $("score").innerHTML = M.echap(M.formatScore(SLUG, bonnes));
+  $("badge-record").hidden = !r.record;
+  $("detail").textContent = accordBonnes(bonnes) + (bonnes > 1 ? " réponses" : " réponse") + " sur " + NB + ".";
+  $("evolution").textContent = M.texteEvolution(r);
+  afficherIntro();
+  M.montrer("resultat");
+}
+
+$("pave").addEventListener("click", e => {
+  const b = e.target.closest("button[data-t]");
+  if (b) { taper(b.dataset.t); b.blur(); }
+});
+
+document.addEventListener("keydown", e => {
+  if (!enJeu || attente || e.ctrlKey || e.metaKey || e.altKey) return;
+  const q = questions[i];
+  if (q.mode === "pave") {
+    if (/^[0-9]$/.test(e.key)) { e.preventDefault(); taper(e.key); }
+    else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); taper("effacer"); }
+    else if (e.key === "Enter") { e.preventDefault(); taper("ok"); }
+  } else if (/^[1-4]$/.test(e.key) && Number(e.key) <= q.choix.length) {
+    e.preventDefault(); repondre(Number(e.key) - 1);
+  }
+});
+
+$("b-commencer").onclick = commencer;
+$("b-rejouer").onclick = commencer;
+afficherIntro();
+</script>
+</body>
+</html>

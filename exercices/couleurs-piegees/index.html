@@ -22,6 +22,8 @@
     --encre-bleu: #2456d6;
     --encre-vert: #2c9a4b;
     --encre-jaune: #e0a800;
+    --encre-violet: #7b3fc4;
+    --encre-orange: #e8650a;
     --contour-jaune: #7a5900; /* fin contour pour lire le jaune sur fond clair */
   }
   @media (prefers-color-scheme: dark) { :root {
@@ -29,6 +31,8 @@
     --encre-bleu: #6f9bff;
     --encre-vert: #5ad17a;
     --encre-jaune: #ffd23f;
+    --encre-violet: #b98cff;
+    --encre-orange: #ffa03a;
     --contour-jaune: transparent;
   } }
 
@@ -43,12 +47,18 @@
   .mot[data-encre="rouge"] { color: var(--encre-rouge); }
   .mot[data-encre="bleu"]  { color: var(--encre-bleu); }
   .mot[data-encre="vert"]  { color: var(--encre-vert); }
+  .mot[data-encre="violet"] { color: var(--encre-violet); }
+  .mot[data-encre="orange"] { color: var(--encre-orange); }
   .mot[data-encre="jaune"] { color: var(--encre-jaune);
     /* contour par ombres (le text-stroke fait apparaître les tracés internes de la police variable) */
     text-shadow: 1px 0 var(--contour-jaune), -1px 0 var(--contour-jaune), 0 1px var(--contour-jaune), 0 -1px var(--contour-jaune),
                  1px 1px var(--contour-jaune), -1px -1px var(--contour-jaune), 1px -1px var(--contour-jaune), -1px 1px var(--contour-jaune); }
   #jeu .reponses { gap: 12px; }
   #jeu .reponse { min-height: 84px; font-size: 1.4rem; }
+  /* 5 ou 6 couleurs (niveaux plus hauts) : 3 colonnes, boutons un peu moins hauts */
+  #jeu .reponses.c3 { --cols: 3; gap: 10px; }
+  #jeu .reponses.c3 .reponse { min-height: 72px; font-size: 1.12rem; padding: 0 2px; }
+  @media (max-height: 620px) { #jeu .reponse { min-height: 72px; } #jeu .reponses.c3 .reponse { min-height: 64px; } }
   .clavier { font-size: .85rem; }
   @media (hover: none) { .clavier { display: none; } }
   .exemple { display: flex; align-items: center; gap: 14px; }
@@ -70,7 +80,9 @@
       <span class="mini">ROUGE</span>
       <span>→ ici, il faut toucher <strong>Bleu</strong>.</span>
     </div>
-    <p class="clavier">Au clavier&nbsp;: R, B, V, J (ou 1 à 4).</p>
+    <p id="regle-niveau"></p>
+    <p class="clavier" id="aide-clavier">Au clavier&nbsp;: R, B, V, J (ou 1 à 4).</p>
+    <p id="niveau-intro"></p>
     <p id="record-intro"></p>
     <div class="actions"><button class="btn principal" id="b-commencer" type="button">Commencer</button></div>
   </section>
@@ -88,6 +100,8 @@
       <button class="reponse" type="button" data-couleur="bleu">Bleu</button>
       <button class="reponse" type="button" data-couleur="vert">Vert</button>
       <button class="reponse" type="button" data-couleur="jaune">Jaune</button>
+      <button class="reponse" type="button" data-couleur="violet" hidden>Violet</button>
+      <button class="reponse" type="button" data-couleur="orange" hidden>Orange</button>
     </div>
   </section>
 
@@ -97,6 +111,7 @@
     <div class="score" id="score"></div>
     <div><span class="record" id="badge-record" hidden>Nouveau record</span></div>
     <p class="detail" id="detail"></p>
+    <p class="detail" id="evolution"></p>
     <div class="actions">
       <button class="btn principal" id="b-rejouer" type="button">Rejouer</button>
       <a class="btn" href="../../../" style="text-align:center;text-decoration:none">Autres exercices</a>
@@ -111,13 +126,22 @@ const SLUG = "couleurs-piegees";
 const M = Meninges;
 const L = CouleursPiegees;
 const $ = id => document.getElementById(id);
-const TOUCHES = { r: "rouge", b: "bleu", v: "vert", j: "jaune", "1": "rouge", "2": "bleu", "3": "vert", "4": "jaune" };
+const TOUCHES = { r: "rouge", b: "bleu", v: "vert", j: "jaune", i: "violet", o: "orange",
+                  "1": "rouge", "2": "bleu", "3": "vert", "4": "jaune", "5": "violet", "6": "orange" };
 
+let niveauPartie = 1, reglages = L.reglages(1), couleursPartie = L.couleursNiveau(1);
 let etat = null, question = null, debutQuestion = 0, debutPartie = 0, minuteur = null, enJeu = false;
 
 function afficherRecord() {
   const r = M.meilleur(SLUG);
   $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + M.formatScore(SLUG, r);
+  const n = M.niveau(SLUG), rg = L.reglages(n);
+  $("niveau-intro").textContent = M.texteNiveau(SLUG) + ".";
+  const virgule = String(rg.delai / 1000).replace(".", ",");
+  $("regle-niveau").textContent = rg.nb + " couleurs en jeu. Chaque mot doit être touché en moins de " + virgule +
+    " s, sinon il compte comme une erreur.";
+  $("aide-clavier").textContent = rg.nb === 4 ? "Au clavier : R, B, V, J (ou 1 à 4)."
+    : rg.nb === 5 ? "Au clavier : R, B, V, J, I pour violet (ou 1 à 5)." : "Au clavier : R, B, V, J, I pour violet, O pour orange (ou 1 à 6).";
 }
 
 function commencer() {
@@ -128,6 +152,11 @@ function commencer() {
 function demarrerJeu() {
   etat = L.nouvellePartie();
   question = null;
+  niveauPartie = M.niveau(SLUG);
+  reglages = L.reglages(niveauPartie);
+  couleursPartie = L.couleursNiveau(niveauPartie);
+  document.querySelectorAll(".reponse").forEach(b => { b.hidden = !couleursPartie.includes(b.dataset.couleur); });
+  $("reponses").classList.toggle("c3", couleursPartie.length > 4);
   $("points").textContent = "0";
   M.montrer("jeu");
   document.activeElement && document.activeElement.blur && document.activeElement.blur();
@@ -139,7 +168,7 @@ function demarrerJeu() {
 }
 
 function questionSuivante() {
-  question = L.generer(question);
+  question = L.generer(question, Math.random, niveauPartie);
   const el = $("mot");
   el.textContent = question.mot.toUpperCase();
   el.dataset.encre = question.encre;
@@ -150,11 +179,21 @@ function tic() {
   const reste = Math.max(0, L.DUREE_MS - (M.maintenant() - debutPartie));
   $("barre").style.width = (reste / L.DUREE_MS * 100) + "%";
   $("chrono").textContent = Math.ceil(reste / 1000) + " s";
-  if (reste <= 0) finPartie();
+  if (reste <= 0) { finPartie(); return; }
+  // Mot sans réponse dans le délai du niveau : compté comme raté
+  if (enJeu && M.maintenant() - debutQuestion > reglages.delai) {
+    L.rater(etat);
+    $("points").textContent = etat.points;
+    M.vibrer(60);
+    marquer(document.querySelector('.reponse[data-couleur="' + question.encre + '"]'), "bon", 350);
+    const mot = $("mot");
+    mot.classList.remove("flash-faux"); void mot.offsetWidth; mot.classList.add("flash-faux");
+    questionSuivante();
+  }
 }
 
 function repondre(couleur) {
-  if (!enJeu) return;
+  if (!enJeu || !couleursPartie.includes(couleur)) return;
   const t = M.maintenant() - debutQuestion;
   const juste = L.repondre(etat, question, couleur, t);
   $("points").textContent = etat.points;
@@ -162,6 +201,7 @@ function repondre(couleur) {
   if (!juste) {
     M.vibrer(60);
     marquer(bouton, "faux", 280);
+    marquer(document.querySelector('.reponse[data-couleur="' + question.encre + '"]'), "bon", 280);
     const mot = $("mot");
     mot.classList.remove("flash-faux"); void mot.offsetWidth; mot.classList.add("flash-faux");
   } else {
@@ -185,16 +225,18 @@ function finPartie() {
   const moy = L.tempsMoyen(etat);
   const s = n => n > 1 ? "s" : "";
   let detail = etat.bons + " bonne" + s(etat.bons) + " réponse" + s(etat.bons) + ", " +
-               etat.erreurs + " erreur" + s(etat.erreurs) + ".";
+               etat.erreurs + " erreur" + s(etat.erreurs) +
+               (etat.rates ? ", " + etat.rates + " mot" + s(etat.rates) + " sans réponse à temps" : "") + ".";
   if (moy !== null) detail += " Temps de réaction moyen : " + (moy / 1000).toFixed(2).replace(".", ",") + " s.";
-  terminer(etat.points, detail);
+  terminer(etat.points, L.reussite(etat), detail);
 }
 
-function terminer(score, detail) {
-  const r = M.enregistrer(SLUG, score);
+function terminer(score, reussite, detail) {
+  const r = M.enregistrer(SLUG, score, reussite);
   $("score").innerHTML = M.echap(M.formatScore(SLUG, score));
   $("badge-record").hidden = !r.record;
   $("detail").textContent = detail;
+  $("evolution").textContent = M.texteEvolution(r);
   afficherRecord();
   M.montrer("resultat");
 }

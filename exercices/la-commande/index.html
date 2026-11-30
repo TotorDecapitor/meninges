@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La commande · Méninges</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Méninges">
+<link rel="apple-touch-icon" href="../../icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icones/favicon-32.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../commun/style.css">
+<style>
+  :root { --exo: #5b7f1d; }
+  html, body { touch-action: manipulation; }
+  /* Pendant la partie, sur petit écran, on masque l'en-tête pour tout faire tenir */
+  @media (max-height: 700px) { body.en-jeu .barre { display: none; } body.en-jeu .app { padding-block: 8px 10px; } }
+
+  #jeu { justify-content: flex-start; gap: 10px; }
+  #jeu .info b { color: var(--ink); }
+  .zone { display: flex; flex-direction: column; gap: 14px; }
+  #zone-pret, #zone-ecoute { flex: 1; justify-content: center; align-items: stretch; text-align: center; }
+  .lieu { font: 800 1.6rem var(--f-display); color: var(--exo-texte); margin: 0; }
+  .ecran p.aide { font-size: .95rem; }
+  #b-ecouter { min-height: 60px; font-size: 1.1rem; }
+
+  .haut-parleur { width: 96px; height: 96px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+    background: var(--exo); color: var(--on-color); animation: pouls 1.1s ease-in-out infinite; }
+  .haut-parleur svg { width: 46px; height: 46px; }
+  @keyframes pouls { 50% { transform: scale(1.08); box-shadow: 0 0 0 12px color-mix(in srgb, var(--exo) 20%, transparent); } }
+  .ecran p.ecoute-texte { font-weight: 700; color: var(--ink); }
+  .secours { text-align: left; font-size: 1.15rem; line-height: 1.45; color: var(--ink); }
+  #zone-ecoute .progression > i { transition: none; }
+
+  #zone-saisie { flex: 1; min-height: 0; gap: 10px; }
+  .ecran p.consigne { color: var(--ink); font-weight: 700; margin: 0; }
+  .verdict { font-weight: 800; } .verdict.ok { color: var(--bon); } .verdict.ko { color: var(--faux); }
+  .ecran p.rappel { color: var(--ink); font-size: .95rem; line-height: 1.4; padding: 10px 12px; }
+  .rappel b { color: var(--exo-texte); }
+  .articles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .article {
+    position: relative; min-height: 52px; padding: 8px 30px 8px 10px; border-radius: 12px; border: 2px solid transparent;
+    background: var(--key); color: var(--ink); text-align: left; font: 600 .9rem/1.2 var(--f-body); cursor: pointer;
+    user-select: none; -webkit-user-select: none; touch-action: manipulation; hyphens: auto; -webkit-hyphens: auto;
+  }
+  .article:first-letter { text-transform: uppercase; }
+  .article.choisi { background: var(--surface); border-color: var(--exo); }
+  .article .qte {
+    position: absolute; top: 6px; right: 6px; min-width: 22px; height: 22px; padding: 0 4px; border-radius: 99px;
+    background: var(--exo); color: var(--on-color); font: 800 .85rem/22px var(--f-body); text-align: center;
+  }
+  .article .qte:empty { display: none; }
+  /* Ta quantité (fausse), barrée en rouge sous la bonne */
+  .article .toi { position: absolute; bottom: 5px; right: 8px; min-width: 18px; height: 18px; padding: 0 3px; border-radius: 99px;
+    background: var(--faux); color: var(--on-color); font: 700 .75rem/18px var(--f-body); text-align: center; text-decoration: line-through; }
+  .article.ok { border-color: var(--bon); }
+  .article.ok .qte { background: var(--bon); }
+  .article.ko { border-color: var(--faux); background: var(--surface); }
+  .article.ko .qte { background: var(--bon); }
+  .article.neutre { opacity: .5; }
+  .article:disabled { cursor: default; }
+  #b-valider { min-height: 54px; margin-top: auto; }
+  .intro-note { font-size: .95rem; }
+  .clavier { font-size: .85rem; }
+  @media (hover: none) { .clavier { display: none; } }
+  @media (max-height: 600px) {
+    .article { min-height: 48px; padding-block: 6px; font-size: .85rem; }
+    .articles { gap: 6px; }
+    #jeu { gap: 8px; }
+    .ecran p.rappel { font-size: .88rem; padding: 8px 10px; }
+    #b-valider { min-height: 50px; padding-block: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barre">
+    <a class="retour" href="../../../">← Méninges</a>
+    <h1><span>La commande</span></h1>
+  </div>
+
+  <!-- 1. Intro -->
+  <section class="ecran" id="intro">
+    <h2>La commande</h2>
+    <p>Le téléphone te dicte une commande (boulangerie, café, marché…). Écoute bien : <strong>une seule écoute</strong>. Ensuite, retrouve les bons articles et les bonnes quantités. 6 commandes.</p>
+    <p class="intro-note">Touche un article pour en ajouter un ; après 4, on revient à 0. Monte le son !</p>
+    <p class="intro-note" id="note-voix" hidden>La voix n'est pas disponible sur cet appareil : la commande s'affichera quelques secondes à la place.</p>
+    <p class="clavier">Au clavier : Entrée pour écouter, valider et continuer.</p>
+    <p><strong id="niveau-intro"></strong> · <span id="record-intro"></span></p>
+    <div class="actions"><button class="btn principal" id="b-commencer" type="button">Commencer</button></div>
+  </section>
+
+  <!-- 2. Compte à rebours -->
+  <section class="ecran" id="decompte" hidden><div class="compte" id="compte"></div></section>
+
+  <!-- 3. Jeu -->
+  <section class="ecran" id="jeu" hidden>
+    <div class="info"><span id="etape">Commande 1 / 6</span><span id="bilan">0 juste</span></div>
+    <div class="progression"><i id="barre"></i></div>
+
+    <div class="zone" id="zone-pret">
+      <p class="lieu" id="lieu"></p>
+      <p class="aide">Prêt ? La commande ne sera dite qu'une fois.</p>
+      <button class="btn principal" id="b-ecouter" type="button">Écouter la commande</button>
+    </div>
+
+    <div class="zone" id="zone-ecoute" hidden>
+      <div class="haut-parleur" id="haut-parleur" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </div>
+      <p class="ecoute-texte" id="ecoute-texte">Écoute bien…</p>
+      <div class="carte secours" id="secours" hidden></div>
+      <div class="progression" id="barre-secours-boite" hidden><i id="barre-secours" style="width:100%"></i></div>
+    </div>
+
+    <div class="zone" id="zone-saisie" hidden>
+      <p class="consigne" id="consigne">Qu'est-ce qui a été commandé ?</p>
+      <p class="carte rappel" id="rappel" hidden></p>
+      <div class="articles" id="articles"></div>
+      <button class="btn principal" id="b-valider" type="button">Valider</button>
+    </div>
+  </section>
+
+  <!-- 4. Résultat -->
+  <section class="ecran" id="resultat" hidden>
+    <h2 id="titre-resultat">Terminé !</h2>
+    <div class="score" id="score"></div>
+    <div><span class="record" id="badge-record" hidden>Nouveau record</span></div>
+    <p class="detail" id="detail"></p>
+    <p class="detail" id="evolution"></p>
+    <div class="actions">
+      <button class="btn principal" id="b-rejouer" type="button">Rejouer</button>
+      <a class="btn" href="../../../" style="text-align:center;text-decoration:none">Autres exercices</a>
+    </div>
+  </section>
+</div>
+
+<script src="../../commun/commun.js"></script>
+<script src="contenu.js"></script>
+<script src="logique.js"></script>
+<script>
+const SLUG = "la-commande";
+const M = Meninges, L = CommandeLogique;
+const $ = id => document.getElementById(id);
+const QTE_MAX_SAISIE = 4;
+
+let partie = null;   // { niv, params, commandes, i, justes, saisie, etat }
+
+function afficherIntro() {
+  const r = M.meilleur(SLUG);
+  $("niveau-intro").textContent = M.texteNiveau(SLUG);
+  $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + M.formatScore(SLUG, r);
+  $("note-voix").hidden = M.voixDisponible();
+}
+
+function commencer() {
+  // Sur iPhone, la voix ne démarre qu'après un geste : on la « réveille » ici, dans le clic.
+  if (M.voixDisponible()) M.parler("C'est parti !", 1);
+  const niv = M.niveau(SLUG);
+  partie = { niv, params: L.parametres(niv), commandes: L.genererPartie(UNIVERS_COMMANDE, niv), i: 0, justes: 0, etat: "pret" };
+  document.body.classList.add("en-jeu");
+  M.montrer("decompte");
+  M.compteARebours($("compte"), () => { M.montrer("jeu"); preparerManche(); });
+}
+
+function montrerZone(id) {
+  ["zone-pret", "zone-ecoute", "zone-saisie"].forEach(z => { $(z).hidden = z !== id; });
+}
+
+function majInfo() {
+  $("etape").textContent = "Commande " + (partie.i + 1) + " / " + L.NB_MANCHES;
+  $("bilan").textContent = partie.justes + (partie.justes > 1 ? " justes" : " juste");
+  $("barre").style.width = (partie.i / L.NB_MANCHES * 100) + "%";
+}
+
+function preparerManche() {
+  partie.etat = "pret";
+  majInfo();
+  $("lieu").textContent = partie.commandes[partie.i].nom;
+  montrerZone("zone-pret");
+  $("b-ecouter").focus({ preventScroll: true });
+}
+
+// Une seule écoute. Appelé depuis un clic (exigé par iPhone pour la voix).
+async function ecouter() {
+  if (!partie || partie.etat !== "pret") return;
+  partie.etat = "ecoute";
+  const c = partie.commandes[partie.i];
+  montrerZone("zone-ecoute");
+  $("secours").hidden = true; $("barre-secours-boite").hidden = true;
+  $("haut-parleur").hidden = false;
+  $("ecoute-texte").textContent = "Écoute bien…";
+  let lu = false;
+  if (M.voixDisponible()) lu = await M.parler(c.phrase, partie.params.vitesse);
+  if (!partie || partie.etat !== "ecoute") return;
+  if (!lu) await afficherSecours(c.phrase);
+  if (!partie || partie.etat !== "ecoute") return;
+  ouvrirSaisie();
+}
+
+// Mode secours : le texte s'affiche quelques secondes, puis disparaît
+function afficherSecours(phrase) {
+  return new Promise(resolve => {
+    const duree = L.dureeSecours(phrase);
+    $("haut-parleur").hidden = true;
+    $("ecoute-texte").textContent = "Lis et retiens :";
+    $("secours").textContent = phrase;
+    $("secours").hidden = false; $("barre-secours-boite").hidden = false;
+    const debut = M.maintenant();
+    const boucle = () => {
+      const reste = Math.max(0, duree - (M.maintenant() - debut));
+      $("barre-secours").style.width = (reste / duree * 100) + "%";
+      if (reste <= 0) { $("secours").textContent = ""; resolve(); }
+      else requestAnimationFrame(boucle);
+    };
+    boucle();
+  });
+}
+
+function ouvrirSaisie() {
+  partie.etat = "saisie";
+  partie.saisie = {};
+  const c = partie.commandes[partie.i];
+  $("consigne").hidden = false;
+  $("rappel").hidden = true;
+  const zone = $("articles");
+  zone.innerHTML = "";
+  c.choix.forEach(a => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "article"; b.dataset.id = a.id;
+    b.innerHTML = M.echap(a.s) + '<span class="qte"></span>';
+    b.setAttribute("aria-label", a.s + " : 0");
+    b.onclick = () => ajouter(a, b);
+    zone.appendChild(b);
+  });
+  $("b-valider").textContent = "Valider";
+  montrerZone("zone-saisie");
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+}
+
+function ajouter(a, b) {
+  if (partie.etat !== "saisie") return;
+  const q = ((partie.saisie[a.id] || 0) + 1) % (QTE_MAX_SAISIE + 1);
+  partie.saisie[a.id] = q;
+  b.querySelector(".qte").textContent = q ? q : "";
+  b.classList.toggle("choisi", q > 0);
+  b.setAttribute("aria-label", a.s + " : " + q);
+}
+
+function valider() {
+  if (partie.etat !== "saisie") return;
+  partie.etat = "correction";
+  const c = partie.commandes[partie.i];
+  const res = L.verifier(c, partie.saisie);
+  if (res.juste) partie.justes++; else M.vibrer([40, 60, 40]);
+  res.details.forEach(d => {
+    const b = $("articles").querySelector('[data-id="' + d.article.id + '"]');
+    b.disabled = true;
+    b.classList.remove("choisi");
+    b.querySelector(".qte").textContent = d.attendu ? d.attendu : "";
+    if (d.ok) b.classList.add(d.attendu ? "ok" : "neutre");
+    else {
+      b.classList.add("ko");
+      const t = document.createElement("span");
+      t.className = "toi"; t.textContent = d.donne; t.title = "Ta réponse : " + d.donne;
+      b.appendChild(t);
+    }
+  });
+  $("consigne").hidden = true;
+  $("rappel").innerHTML = '<span class="verdict ' + (res.juste ? "ok" : "ko") + '">' + (res.juste ? "Tout juste !" : "Pas tout à fait…") +
+    "</span> Il fallait : <b>" + M.echap(c.liste) + "</b>.";
+  $("rappel").hidden = false;
+  $("bilan").textContent = partie.justes + (partie.justes > 1 ? " justes" : " juste");
+  $("barre").style.width = ((partie.i + 1) / L.NB_MANCHES * 100) + "%";
+  $("b-valider").textContent = partie.i + 1 < L.NB_MANCHES ? "Commande suivante" : "Voir le résultat";
+}
+
+function suivante() {
+  if (partie.etat !== "correction") return;
+  partie.i++;
+  if (partie.i < L.NB_MANCHES) {
+    // On enchaîne directement sur l'écoute (dans le clic, pour la voix sur iPhone)
+    partie.etat = "pret";
+    majInfo();
+    $("lieu").textContent = partie.commandes[partie.i].nom;
+    ecouter();
+  } else terminer();
+}
+
+function terminer() {
+  partie.etat = "fini";
+  document.body.classList.remove("en-jeu");
+  const score = partie.justes;
+  const r = M.enregistrer(SLUG, score, score / L.NB_MANCHES);
+  const titres = ["On réessaie ?", "Un bon début", "Ça vient !", "Pas mal !", "Bien joué !", "Excellent !", "Parfait !"];
+  $("titre-resultat").textContent = titres[score];
+  $("score").innerHTML = M.echap(M.formatScore(SLUG, score));
+  $("badge-record").hidden = !r.record;
+  $("detail").textContent = score + (score > 1 ? " commandes exactes" : " commande exacte") + " sur " + L.NB_MANCHES +
+    " (niveau " + partie.niv + " : jusqu'à " + partie.params.nbArticles + " articles par commande).";
+  $("evolution").textContent = M.texteEvolution(r);
+  afficherIntro();
+  M.montrer("resultat");
+}
+
+$("b-commencer").onclick = commencer;
+$("b-rejouer").onclick = commencer;
+$("b-ecouter").onclick = ecouter;
+$("b-valider").onclick = () => { if (partie.etat === "saisie") valider(); else suivante(); };
+document.addEventListener("keydown", e => {
+  if (!partie || e.key !== "Enter" || e.repeat) return;
+  if ($("jeu").hidden) return;
+  e.preventDefault();
+  if (partie.etat === "pret") ecouter();
+  else if (partie.etat === "saisie") valider();
+  else if (partie.etat === "correction") suivante();
+});
+afficherIntro();
+</script>
+</body>
+</html>

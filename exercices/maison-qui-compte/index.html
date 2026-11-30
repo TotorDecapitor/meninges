@@ -129,6 +129,7 @@
     <div class="score" id="score"></div>
     <div><span class="record" id="badge-record" hidden>Nouveau record</span></div>
     <p class="detail" id="detail"></p>
+    <p class="detail" id="evolution"></p>
     <div class="actions">
       <button class="btn principal" id="b-rejouer" type="button">Rejouer</button>
       <a class="btn" href="../../../" style="text-align:center;text-decoration:none">Autres exercices</a>
@@ -156,12 +157,14 @@ let etat = "repos";      // "anim" | "question" | "retour"
 let saisie = "";
 let geo = null, numero = 0, manche = null, reussies = 0, rates = [];
 let couleurs = [];
+let manches = L.manchesNiveau(1); // configuration des 5 manches pour le niveau de la partie
 
 const attendre = ms => new Promise(r => setTimeout(r, ms));
 
 function afficherRecord() {
   const r = M.meilleur(SLUG);
-  $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + M.formatScore(SLUG, r);
+  // Niveau et record sur la même ligne (l'intro doit tenir sur un petit écran)
+  $("record-intro").textContent = M.texteNiveau(SLUG) + " · " + (r === null ? "pas encore de record." : "record : " + M.formatScore(SLUG, r) + ".");
 }
 
 // ---------- Géométrie de la scène (recalculée à chaque manche et au redimensionnement) ----------
@@ -275,6 +278,7 @@ function commencer() {
 function demarrerJeu() {
   M.montrer("jeu");
   numero = 0; reussies = 0; rates = [];
+  manches = L.manchesNiveau(M.niveau(SLUG));
   viderDedans();
   facade.getAnimations().forEach(a => a.cancel());
   facade.style.transform = "scaleY(0)";
@@ -297,7 +301,7 @@ function dire(texte, classe) { consigne.textContent = texte; consigne.className 
 async function mancheSuivante(jeton) {
   if (jeton !== partie) return;
   if (numero >= 5) return finir();
-  const cfg = L.MANCHES[numero];
+  const cfg = manches[numero];
   manche = L.genererManche(cfg);
   majInfo();
   etat = "anim"; saisie = ""; majSaisie(); activerPave(false);
@@ -400,7 +404,7 @@ async function valider() {
 
 function finir() {
   etat = "repos";
-  const r = M.enregistrer(SLUG, reussies);
+  const r = M.enregistrer(SLUG, reussies, L.reussite(reussies, 5));
   $("score").innerHTML = M.echap(M.formatScore(SLUG, reussies));
   $("badge-record").hidden = !r.record;
   $("titre-resultat").textContent = reussies === 5 ? "Sans faute !" : reussies >= 3 ? "Bien compté !" : "Terminé !";
@@ -408,6 +412,7 @@ function finir() {
     : reussies + (reussies > 1 ? " manches réussies" : " manche réussie") + " sur 5.";
   for (const x of rates) detail += " Manche " + x.manche + " : il y en avait " + x.bon + ", tu as dit " + x.donne + ".";
   $("detail").textContent = detail;
+  $("evolution").textContent = M.texteEvolution(r);
   viderDedans();
   afficherRecord();
   M.montrer("resultat");

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le bon accord · Méninges</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Méninges">
+<link rel="apple-touch-icon" href="../../icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icones/favicon-32.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../commun/style.css">
+<style>
+  :root { --exo: #3d6fb3; }
+  html, body { touch-action: manipulation; }
+  .exemple { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; color: var(--ink); line-height: 1.6; }
+  .exemple b { color: var(--exo-texte); }
+  .niveau-intro { font-weight: 700; color: var(--exo-texte); }
+
+  #jeu { justify-content: flex-start; gap: 12px; }
+  .phrase-carte {
+    flex: 1 1 auto; min-height: 120px; max-height: 340px; display: flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 14px; cursor: default;
+  }
+  .phrase { font: 600 1.4rem/1.5 var(--f-body); text-align: center; color: var(--ink); margin: 0; text-wrap: balance; }
+  .trou {
+    display: inline-block; min-width: 2.6em; padding: 0 .15em; border-bottom: 3px solid var(--exo);
+    color: var(--exo-texte); font-weight: 800; line-height: 1.15;
+  }
+  .trou.rempli { border-bottom-color: var(--bon); color: var(--bon); }
+  .explication { min-height: 3em; margin: 0; text-align: center; font-size: .95rem; line-height: 1.45; color: var(--muted); }
+  .explication b { font-weight: 800; }
+  .explication.ok b { color: var(--bon); }
+  .explication.ko b { color: var(--faux); }
+  #choix { --cols: 2; margin-top: auto; }
+  #choix .reponse { min-height: 58px; padding: 6px 8px; font: 700 1.2rem/1.2 var(--f-body); }
+  #choix .reponse.large { grid-column: 1 / -1; }
+  #choix .reponse:disabled { cursor: default; }
+  #choix .reponse:disabled:not(.bon):not(.faux) { opacity: .5; }
+  .rates { font-size: .95rem; }
+  .rates span { display: block; margin-top: 4px; }
+  @media (max-height: 640px) {
+    #jeu { gap: 10px; }
+    .phrase-carte { min-height: 100px; padding: 12px; }
+    .phrase { font-size: 1.22rem; }
+    .explication { font-size: .88rem; }
+    #choix .reponse { min-height: 52px; font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barre">
+    <a class="retour" href="../../../">← Méninges</a>
+    <h1><span>Le bon accord</span></h1>
+  </div>
+
+  <section class="ecran" id="intro">
+    <h2>Le bon accord</h2>
+    <p>Une phrase s'affiche avec un trou. Touche la seule orthographe correcte. Après chaque réponse, une ligne rappelle la règle.</p>
+    <div class="exemple">Mon frère <b>a</b> un vélo (pas «&nbsp;à&nbsp;»)&nbsp;: on peut dire «&nbsp;avait&nbsp;».</div>
+    <p>15 phrases. Sur ordinateur, tu peux taper 1 à 4.</p>
+    <p class="niveau-intro" id="niveau-intro"></p>
+    <p id="record-intro"></p>
+    <div class="actions"><button class="btn principal" id="b-commencer" type="button">Commencer</button></div>
+  </section>
+
+  <section class="ecran" id="decompte" hidden><div class="compte" id="compte"></div></section>
+
+  <section class="ecran" id="jeu" hidden>
+    <div class="info"><span id="etape">1 / 15</span><span id="bilan">0 bonne</span></div>
+    <div class="progression"><i id="barre"></i></div>
+    <div class="phrase-carte" id="carte"><p class="phrase" id="phrase"></p></div>
+    <p class="explication" id="explication" aria-live="polite"></p>
+    <div class="reponses" id="choix"></div>
+  </section>
+
+  <section class="ecran" id="resultat" hidden>
+    <h2 id="titre-resultat">Terminé !</h2>
+    <div class="score" id="score"></div>
+    <div><span class="record" id="badge-record" hidden>Nouveau record</span></div>
+    <p class="detail" id="detail"></p>
+    <p class="detail" id="evolution"></p>
+    <p class="detail rates" id="rates" hidden></p>
+    <div class="actions">
+      <button class="btn principal" id="b-rejouer" type="button">Rejouer</button>
+      <a class="btn" href="../../../" style="text-align:center;text-decoration:none">Autres exercices</a>
+    </div>
+  </section>
+</div>
+
+<script src="../../commun/commun.js"></script>
+<script src="contenu.js"></script>
+<script src="logique.js"></script>
+<script>
+const SLUG = "le-bon-accord";
+const M = Meninges, L = BonAccordLogique;
+const CLE_RECENTS = SLUG + "-recents";
+const PAUSE_BON = 1700, PAUSE_FAUX = 3300;
+const $ = id => document.getElementById(id);
+
+let partie = [], index = 0, bonnes = 0, rates = [];
+let enAttente = true, minuteur = 0, jeton = 0, suite = null;
+
+function afficherIntro() {
+  $("niveau-intro").textContent = M.texteNiveau(SLUG);
+  const r = M.meilleur(SLUG);
+  $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + M.formatScore(SLUG, r);
+}
+
+function commencer() {
+  jeton++;
+  clearTimeout(minuteur);
+  enAttente = true; suite = null;
+  const recents = M.lire(CLE_RECENTS, []);
+  const liste = Array.isArray(recents) ? recents : [];
+  partie = L.tirerPartie(CONTENU_ACCORD, M.niveau(SLUG), liste);
+  M.ecrire(CLE_RECENTS, L.noterRecents(liste, partie.map(q => q.cle)));
+  index = 0; bonnes = 0; rates = [];
+  M.montrer("decompte");
+  const j = jeton;
+  M.compteARebours($("compte"), () => { if (j === jeton) { M.montrer("jeu"); afficherQuestion(); } });
+}
+
+const texte = s => M.echap(L.insecables(s));
+const pluriel = n => n + (n > 1 ? " bonnes" : " bonne");
+
+function ecrirePhrase(q, rempli) {
+  const { avant, apres } = L.decouper(q.phrase);
+  const trou = rempli ? '<span class="trou rempli">' + M.echap(q.reponse) + "</span>" : '<span class="trou">\u00a0</span>';
+  // Insécable entre le trou et une ponctuation qui suit (« _ ? »)
+  $("phrase").innerHTML = texte(avant) + trou + texte(apres.replace(/^ ([;:!?»])/, "\u00a0$1"));
+}
+
+function afficherQuestion() {
+  const q = partie[index];
+  $("etape").textContent = (index + 1) + " / " + L.NB_QUESTIONS;
+  $("bilan").textContent = pluriel(bonnes);
+  $("barre").style.width = (index / L.NB_QUESTIONS * 100) + "%";
+  ecrirePhrase(q, false);
+  $("explication").className = "explication";
+  $("explication").textContent = "";
+  $("carte").classList.remove("flash-bon", "flash-faux");
+  const zone = $("choix");
+  zone.innerHTML = "";
+  const n = q.choix.length;
+  const courts = q.choix.every(c => c.length <= 7);
+  zone.style.setProperty("--cols", n === 3 && courts ? 3 : 2);
+  q.choix.forEach((c, k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "reponse"; b.textContent = c;
+    if (n === 3 && !courts && k === 2) b.classList.add("large");
+    b.onclick = () => repondre(k);
+    zone.appendChild(b);
+  });
+  enAttente = false;
+}
+
+function repondre(k) {
+  if (enAttente) return;
+  enAttente = true;
+  const q = partie[index];
+  const juste = L.verifier(q, k);
+  const boutons = [...$("choix").children];
+  boutons.forEach((b, j) => {
+    b.disabled = true;
+    if (j === q.bonne) b.classList.add("bon");
+    else if (j === k) b.classList.add("faux");
+  });
+  ecrirePhrase(q, true);
+  const carte = $("carte");
+  void carte.offsetWidth;
+  const ex = $("explication");
+  if (juste) {
+    bonnes++;
+    carte.classList.add("flash-bon");
+    ex.className = "explication ok";
+    ex.innerHTML = "<b>Juste&nbsp;!</b> " + texte(q.explication);
+  } else {
+    rates.push(q);
+    carte.classList.add("flash-faux");
+    M.vibrer(60);
+    ex.className = "explication ko";
+    ex.innerHTML = "<b>Raté.</b> " + texte(q.explication);
+  }
+  $("bilan").textContent = pluriel(bonnes);
+  $("barre").style.width = ((index + 1) / L.NB_QUESTIONS * 100) + "%";
+  const j = jeton;
+  suite = () => {
+    if (j !== jeton || !suite) return;
+    suite = null; clearTimeout(minuteur);
+    index++;
+    if (index < L.NB_QUESTIONS) afficherQuestion(); else terminer();
+  };
+  minuteur = setTimeout(suite, juste ? PAUSE_BON : PAUSE_FAUX);
+}
+
+function terminer() {
+  const r = M.enregistrer(SLUG, bonnes, bonnes / L.NB_QUESTIONS);
+  $("score").innerHTML = M.echap(M.formatScore(SLUG, bonnes));
+  $("badge-record").hidden = !r.record;
+  $("titre-resultat").textContent = bonnes === L.NB_QUESTIONS ? "Sans faute\u00a0!" : bonnes >= 12 ? "Très bien\u00a0!" : bonnes >= 8 ? "Bien joué\u00a0!" : "Terminé\u00a0!";
+  $("detail").textContent = pluriel(bonnes) + (bonnes > 1 ? " réponses" : " réponse") + " sur " + L.NB_QUESTIONS + ".";
+  $("evolution").textContent = M.texteEvolution(r);
+  const el = $("rates");
+  el.hidden = rates.length === 0;
+  el.innerHTML = rates.length ? "À revoir :" + rates.map(q => {
+    const { avant, apres } = L.decouper(q.phrase);
+    return "<span>" + texte(avant) + "<b>" + M.echap(q.reponse) + "</b>" + texte(apres.replace(/^ ([;:!?»])/, "\u00a0$1")) + "</span>";
+  }).join("") : "";
+  M.montrer("resultat");
+  afficherIntro();
+}
+
+$("carte").addEventListener("click", () => { if (suite) suite(); });
+$("explication").addEventListener("click", () => { if (suite) suite(); });
+document.addEventListener("keydown", e => {
+  if ($("jeu").hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "Enter" || e.key === " ") { if (suite) { e.preventDefault(); suite(); } return; }
+  const n = parseInt(e.key, 10);
+  if (n >= 1 && n <= 4 && !enAttente && n <= partie[index].choix.length) { e.preventDefault(); repondre(n - 1); }
+});
+$("b-commencer").onclick = commencer;
+$("b-rejouer").onclick = commencer;
+afficherIntro();
+</script>
+</body>
+</html>

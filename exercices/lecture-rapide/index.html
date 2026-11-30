@@ -74,8 +74,9 @@
 
   <section class="ecran" id="intro">
     <h2>Lecture rapide</h2>
-    <p>Un court texte s'affiche pendant 35 secondes au plus. Lis-le attentivement, puis réponds à 3 questions sur ses détails : chiffres, noms, couleurs…</p>
+    <p id="regle">Un court texte s'affiche pendant 35 secondes au plus. Lis-le attentivement, puis réponds à 3 questions sur ses détails : chiffres, noms, couleurs…</p>
     <p class="intro-note">Tu as fini plus tôt ? Touche « J'ai lu ». Le texte disparaît pendant les questions.</p>
+    <p id="niveau-intro"></p>
     <p id="record-intro"></p>
     <div class="actions"><button class="btn principal" id="b-commencer" type="button">Commencer</button></div>
   </section>
@@ -102,6 +103,7 @@
     <div class="score" id="score"></div>
     <div><span class="record" id="badge-record" hidden>Nouveau record</span></div>
     <p class="detail" id="detail"></p>
+    <p class="detail" id="evolution"></p>
     <div class="actions">
       <button class="btn principal" id="b-rejouer" type="button">Rejouer</button>
       <a class="btn" href="../../../" style="text-align:center;text-decoration:none">Autres exercices</a>
@@ -115,7 +117,7 @@
 <script>
 const SLUG = "lecture-rapide";
 const M = Meninges, L = LectureLogique;
-const DUREE = 35000;                 // temps de lecture maximal (ms)
+let DUREE = 35000;                   // temps de lecture maximal (ms), fixé selon le niveau et la longueur du texte
 const CLE_RECENTS = "lecture-rapide-recents";
 const $ = id => document.getElementById(id);
 
@@ -125,14 +127,22 @@ let rafLecture = 0, minuteur = 0;
 function afficherRecord() {
   const r = M.meilleur(SLUG);
   $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + M.formatScore(SLUG, r);
+  const n = M.niveau(SLUG);
+  $("niveau-intro").textContent = M.texteNiveau(SLUG) + ".";
+  // Durée indicative pour un texte de 110 mots (la durée exacte dépend de la longueur du texte)
+  $("regle").textContent = "Un court texte s'affiche pendant environ " + Math.round(L.dureeLecture(110, n) / 1000) +
+    " secondes. Lis-le attentivement, puis réponds à 3 questions sur ses détails : chiffres, noms, couleurs…";
 }
 
 function commencer() {
   clearTimeout(minuteur);
   const recents = M.lire(CLE_RECENTS, []);
-  const texte = L.choisirTexte(TEXTES_LECTURE, Array.isArray(recents) ? recents : []);
+  const niveau = M.niveau(SLUG);
+  const texte = L.choisirTexteNiveau(TEXTES_LECTURE, Array.isArray(recents) ? recents : [], niveau);
   M.ecrire(CLE_RECENTS, L.noterRecent(Array.isArray(recents) ? recents : [], texte.id));
-  partie = { texte, mots: L.compterMots(texte.texte), i: 0, bonnes: 0 };
+  partie = { texte, mots: L.compterMots(texte.texte), i: 0, bonnes: 0, niveau };
+  DUREE = L.dureeLecture(partie.mots, niveau);
+  $("reste").textContent = Math.round(DUREE / 1000) + " s";
   $("titre-texte").textContent = texte.titre;
   $("corps-texte").textContent = L.insecables(texte.texte);
   M.montrer("decompte");
@@ -228,7 +238,7 @@ function repondre(k) {
 
 function terminer() {
   const score = partie.bonnes;
-  const r = M.enregistrer(SLUG, score);
+  const r = M.enregistrer(SLUG, score, L.reussite(score, 3));
   const titres = ["On en relit un autre ?", "Pas mal !", "Bien joué !", "Parfait !"];
   $("titre-resultat").textContent = titres[score];
   $("score").innerHTML = M.echap(M.formatScore(SLUG, score));
@@ -238,7 +248,9 @@ function terminer() {
   $("detail").textContent =
     score + (score > 1 ? " bonnes réponses" : " bonne réponse") + " sur 3. " +
     (partie.tempsEcoule ? "Temps écoulé : tu as lu pendant " + temps : "Texte lu en " + temps) +
-    " (" + partie.mots + " mots), soit " + wpm + " mots par minute.";
+    " (" + partie.mots + " mots), soit " + wpm + " mots par minute. Temps accordé au niveau " + partie.niveau + " : " +
+    Math.round(DUREE / 1000) + " s.";
+  $("evolution").textContent = M.texteEvolution(r);
   M.montrer("resultat");
 }
 

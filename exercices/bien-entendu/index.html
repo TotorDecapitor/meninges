@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bien entendu · Méninges</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Méninges">
+<link rel="apple-touch-icon" href="../../icones/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="../../icones/favicon-32.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="../../commun/style.css">
+<style>
+  :root { --exo: #1c6e9c; }
+  html, body { touch-action: manipulation; }
+  @media (max-height: 700px) { body.en-jeu .barre { display: none; } body.en-jeu .app { padding-block: 8px 10px; } }
+
+  #jeu { justify-content: flex-start; gap: 10px; }
+  .zone { display: flex; flex-direction: column; gap: 14px; }
+  #zone-pret, #zone-ecoute { flex: 1; justify-content: center; text-align: center; }
+  .type { font: 800 1.5rem var(--f-display); color: var(--exo-texte); margin: 0; line-height: 1.2; text-wrap: balance; }
+  .ecran p.aide { font-size: .95rem; }
+  #b-ecouter { min-height: 60px; font-size: 1.1rem; }
+
+  .haut-parleur { width: 96px; height: 96px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center;
+    background: var(--exo); color: var(--on-color); animation: pouls 1.1s ease-in-out infinite; }
+  .haut-parleur svg { width: 46px; height: 46px; }
+  @keyframes pouls { 50% { transform: scale(1.08); box-shadow: 0 0 0 12px color-mix(in srgb, var(--exo) 20%, transparent); } }
+  .ecran p.ecoute-texte { font-weight: 700; color: var(--ink); }
+  .secours { text-align: left; font-size: 1.05rem; line-height: 1.45; color: var(--ink); }
+  #zone-ecoute .progression > i { transition: none; }
+
+  #zone-question { flex: 1; min-height: 0; gap: 10px; }
+  .ecran p.question { font: 800 1.3rem/1.25 var(--f-display); color: var(--ink); margin: 4px 0 2px; text-wrap: balance; }
+  #props { --cols: 1; gap: 8px; }
+  #props .reponse { min-height: 54px; padding: 8px 14px; font: 600 1.05rem/1.25 var(--f-body); text-align: left; }
+  #props .reponse:disabled { cursor: default; color: var(--ink); }
+  #props .reponse.bon, #props .reponse.faux { color: var(--on-color); }
+  #props .reponse .num { display: inline-block; min-width: 1.3em; opacity: .55; font-weight: 700; }
+  @media (hover: none) { #props .reponse .num { display: none; } }
+  .retour-q { min-height: 1.4em; font-weight: 700; margin: 0; }
+  .retour-q.ok { color: var(--bon); } .retour-q.ko { color: var(--faux); }
+  .message { min-height: 0; overflow: auto; padding: 10px 12px; }
+  .message .etiquette { display: block; font: 700 .78rem var(--f-body); text-transform: uppercase; letter-spacing: .05em; color: var(--exo-texte); margin-bottom: 4px; }
+  .message p { color: var(--ink); line-height: 1.4; margin: 0; font-size: inherit; }
+  #b-suivant { min-height: 54px; margin-top: auto; flex: none; }
+  .intro-note { font-size: .95rem; }
+  .clavier { font-size: .85rem; }
+  @media (hover: none) { .clavier { display: none; } }
+  @media (max-height: 600px) {
+    #jeu { gap: 8px; }
+    .ecran p.question { font-size: 1.15rem; }
+    #props .reponse { min-height: 50px; font-size: 1rem; padding-block: 6px; }
+    #b-suivant { min-height: 50px; padding-block: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="barre">
+    <a class="retour" href="../../../">← Méninges</a>
+    <h1><span>Bien entendu</span></h1>
+  </div>
+
+  <!-- 1. Intro -->
+  <section class="ecran" id="intro">
+    <h2>Bien entendu</h2>
+    <p>Le téléphone lit un message du quotidien : annonce en gare, message vocal, conseil du pharmacien… Écoute bien, <strong>une seule fois</strong>, puis réponds à une question. 6 messages.</p>
+    <p class="intro-note">Le texte du message s'affiche seulement après ta réponse. Monte le son !</p>
+    <p class="intro-note" id="note-voix" hidden>La voix n'est pas disponible sur cet appareil : le message s'affichera quelques secondes à la place.</p>
+    <p class="clavier">Au clavier : Entrée pour écouter et continuer, 1 à 4 pour répondre.</p>
+    <p><strong id="niveau-intro"></strong> · <span id="record-intro"></span></p>
+    <div class="actions"><button class="btn principal" id="b-commencer" type="button">Commencer</button></div>
+  </section>
+
+  <!-- 2. Compte à rebours -->
+  <section class="ecran" id="decompte" hidden><div class="compte" id="compte"></div></section>
+
+  <!-- 3. Jeu -->
+  <section class="ecran" id="jeu" hidden>
+    <div class="info"><span id="etape">Message 1 / 6</span><span id="bilan">0 bonne</span></div>
+    <div class="progression"><i id="barre"></i></div>
+
+    <div class="zone" id="zone-pret">
+      <p class="type" id="type"></p>
+      <p class="aide">Le message ne sera lu qu'une fois.</p>
+      <button class="btn principal" id="b-ecouter" type="button">Écouter le message</button>
+    </div>
+
+    <div class="zone" id="zone-ecoute" hidden>
+      <div class="haut-parleur" id="haut-parleur" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </div>
+      <p class="ecoute-texte" id="ecoute-texte">Écoute bien…</p>
+      <div class="carte secours" id="secours" hidden></div>
+      <div class="progression" id="barre-secours-boite" hidden><i id="barre-secours" style="width:100%"></i></div>
+    </div>
+
+    <div class="zone" id="zone-question" hidden>
+      <p class="question" id="question"></p>
+      <div class="reponses" id="props"></div>
+      <p class="retour-q" id="retour-q" aria-live="polite" hidden></p>
+      <div class="carte message" id="message" hidden><span class="etiquette" id="etiquette"></span><p id="texte-message"></p></div>
+      <button class="btn principal" id="b-suivant" type="button" hidden>Message suivant</button>
+    </div>
+  </section>
+
+  <!-- 4. Résultat -->
+  <section class="ecran" id="resultat" hidden>
+    <h2 id="titre-resultat">Terminé !</h2>
+    <div class="score" id="score"></div>
+    <div><span class="record" id="badge-record" hidden>Nouveau record</span></div>
+    <p class="detail" id="detail"></p>
+    <p class="detail" id="evolution"></p>
+    <div class="actions">
+      <button class="btn principal" id="b-rejouer" type="button">Rejouer</button>
+      <a class="btn" href="../../../" style="text-align:center;text-decoration:none">Autres exercices</a>
+    </div>
+  </section>
+</div>
+
+<script src="../../commun/commun.js"></script>
+<script src="contenu.js"></script>
+<script src="logique.js"></script>
+<script>
+const SLUG = "bien-entendu";
+const M = Meninges, L = EcouteLogique;
+const $ = id => document.getElementById(id);
+const CLE_RECENTS = "bien-entendu-recents";
+
+let partie = null;   // { niv, vitesse, messages, i, bonnes, question, etat }
+
+function afficherIntro() {
+  const r = M.meilleur(SLUG);
+  $("niveau-intro").textContent = M.texteNiveau(SLUG);
+  $("record-intro").textContent = r === null ? "Pas encore de record." : "Ton record : " + M.formatScore(SLUG, r);
+  $("note-voix").hidden = M.voixDisponible();
+}
+
+function commencer() {
+  // Sur iPhone, la voix ne démarre qu'après un geste : on la « réveille » ici, dans le clic.
+  if (M.voixDisponible()) M.parler("C'est parti !", 1);
+  const niv = M.niveau(SLUG);
+  let recents = M.lire(CLE_RECENTS, []);
+  if (!Array.isArray(recents)) recents = [];
+  const messages = L.choisirMessages(MESSAGES_ECOUTE, niv, recents);
+  M.ecrire(CLE_RECENTS, L.noterRecents(recents, messages.map(m => m.id)));
+  partie = { niv, vitesse: L.vitesse(niv), messages, i: 0, bonnes: 0, etat: "pret" };
+  document.body.classList.add("en-jeu");
+  M.montrer("decompte");
+  M.compteARebours($("compte"), () => { M.montrer("jeu"); preparerManche(); });
+}
+
+function montrerZone(id) {
+  ["zone-pret", "zone-ecoute", "zone-question"].forEach(z => { $(z).hidden = z !== id; });
+}
+
+const bilanTexte = n => n + (n > 1 ? " bonnes" : " bonne");
+
+function majInfo() {
+  $("etape").textContent = "Message " + (partie.i + 1) + " / " + L.NB_MESSAGES;
+  $("bilan").textContent = bilanTexte(partie.bonnes);
+  $("barre").style.width = (partie.i / L.NB_MESSAGES * 100) + "%";
+}
+
+function preparerManche() {
+  partie.etat = "pret";
+  majInfo();
+  $("type").textContent = partie.messages[partie.i].type;
+  montrerZone("zone-pret");
+  $("b-ecouter").focus({ preventScroll: true });
+}
+
+// Une seule écoute. Appelé depuis un clic (exigé par iPhone pour la voix).
+async function ecouter() {
+  if (!partie || partie.etat !== "pret") return;
+  partie.etat = "ecoute";
+  const m = partie.messages[partie.i];
+  montrerZone("zone-ecoute");
+  $("secours").hidden = true; $("barre-secours-boite").hidden = true;
+  $("haut-parleur").hidden = false;
+  $("ecoute-texte").textContent = "Écoute bien…";
+  let lu = false;
+  if (M.voixDisponible()) lu = await M.parler(L.pourLaVoix(m.texte), partie.vitesse);
+  if (!partie || partie.etat !== "ecoute") return;
+  if (!lu) await afficherSecours(m.texte);
+  if (!partie || partie.etat !== "ecoute") return;
+  poserQuestion();
+}
+
+// Mode secours : le texte s'affiche quelques secondes, puis disparaît
+function afficherSecours(texte) {
+  return new Promise(resolve => {
+    const duree = L.dureeSecours(texte);
+    $("haut-parleur").hidden = true;
+    $("ecoute-texte").textContent = "Lis attentivement :";
+    $("secours").textContent = L.insecables(texte);
+    $("secours").hidden = false; $("barre-secours-boite").hidden = false;
+    const debut = M.maintenant();
+    const boucle = () => {
+      const reste = Math.max(0, duree - (M.maintenant() - debut));
+      $("barre-secours").style.width = (reste / duree * 100) + "%";
+      if (reste <= 0) { $("secours").textContent = ""; resolve(); }
+      else requestAnimationFrame(boucle);
+    };
+    boucle();
+  });
+}
+
+function poserQuestion() {
+  partie.etat = "question";
+  const q = L.preparerQuestion(partie.messages[partie.i]);
+  partie.question = q;
+  $("question").textContent = L.insecables(q.q);
+  $("retour-q").hidden = true; $("message").hidden = true; $("b-suivant").hidden = true;
+  const zone = $("props");
+  zone.innerHTML = "";
+  q.propositions.forEach((p, k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "reponse";
+    b.innerHTML = '<span class="num">' + (k + 1) + '</span>' + M.echap(L.insecables(p));
+    b.onclick = () => repondre(k);
+    zone.appendChild(b);
+  });
+  montrerZone("zone-question");
+  document.activeElement && document.activeElement.blur && document.activeElement.blur();
+}
+
+function repondre(k) {
+  if (!partie || partie.etat !== "question") return;
+  partie.etat = "correction";
+  const q = partie.question, m = partie.messages[partie.i];
+  const juste = k === q.bonne;
+  const boutons = [...$("props").children];
+  boutons.forEach((b, j) => {
+    b.disabled = true;
+    if (j === q.bonne) b.classList.add("bon");
+    else if (j === k) b.classList.add("faux");
+    else b.hidden = true;   // on ne garde que la bonne réponse (et la tienne si elle est fausse)
+  });
+  if (juste) partie.bonnes++;
+  else { M.vibrer([40, 60, 40]); $("props").classList.add("flash-faux"); setTimeout(() => $("props").classList.remove("flash-faux"), 400); }
+  $("retour-q").textContent = juste ? "Bonne réponse !" : "Raté : la bonne réponse est en vert.";
+  $("retour-q").className = "retour-q " + (juste ? "ok" : "ko");
+  $("retour-q").hidden = false;
+  $("etiquette").textContent = "Le message";
+  $("texte-message").textContent = L.insecables(m.texte);
+  $("message").hidden = false;
+  $("b-suivant").textContent = partie.i + 1 < L.NB_MESSAGES ? "Message suivant" : "Voir le résultat";
+  $("b-suivant").hidden = false;
+  $("bilan").textContent = bilanTexte(partie.bonnes);
+  $("barre").style.width = ((partie.i + 1) / L.NB_MESSAGES * 100) + "%";
+  ajusterMessage();
+}
+
+// Réduit le texte du message (de 16 px à 13 px) pour qu'il tienne sans défilement de la page
+function ajusterMessage() {
+  const boite = $("message");
+  for (let px = 16; px >= 13; px -= 0.5) {
+    boite.style.fontSize = px + "px";
+    if (document.documentElement.scrollHeight <= window.innerHeight + 1 && boite.scrollHeight <= boite.clientHeight + 1) return;
+  }
+}
+
+function suivant() {
+  if (!partie || partie.etat !== "correction") return;
+  partie.i++;
+  // On montre d'abord de quel type de message il s'agit, puis on attend « Écouter ».
+  if (partie.i < L.NB_MESSAGES) preparerManche();
+  else terminer();
+}
+
+function terminer() {
+  partie.etat = "fini";
+  document.body.classList.remove("en-jeu");
+  const score = partie.bonnes;
+  const r = M.enregistrer(SLUG, score, score / L.NB_MESSAGES);
+  const titres = ["On réécoute ?", "Un bon début", "Ça vient !", "Pas mal !", "Bien joué !", "Excellent !", "Parfait !"];
+  $("titre-resultat").textContent = titres[score];
+  $("score").innerHTML = M.echap(M.formatScore(SLUG, score));
+  $("badge-record").hidden = !r.record;
+  $("detail").textContent = score + (score > 1 ? " bonnes réponses" : " bonne réponse") + " sur " + L.NB_MESSAGES +
+    " (niveau " + partie.niv + ", voix à " + String(partie.vitesse).replace(".", ",") + ").";
+  $("evolution").textContent = M.texteEvolution(r);
+  afficherIntro();
+  M.montrer("resultat");
+}
+
+$("b-commencer").onclick = commencer;
+$("b-rejouer").onclick = commencer;
+$("b-ecouter").onclick = ecouter;
+$("b-suivant").onclick = suivant;
+document.addEventListener("keydown", e => {
+  if (!partie || e.repeat || e.ctrlKey || e.metaKey || e.altKey || $("jeu").hidden) return;
+  if (e.key === "Enter") {
+    e.preventDefault();
+    if (partie.etat === "pret") ecouter();
+    else if (partie.etat === "correction") suivant();
+  } else if (partie.etat === "question" && /^[1-4]$/.test(e.key)) {
+    const k = Number(e.key) - 1;
+    if (k < partie.question.propositions.length) { e.preventDefault(); repondre(k); }
+  }
+});
+afficherIntro();
+</script>
+</body>
+</html>

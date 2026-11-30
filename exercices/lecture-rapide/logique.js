@@ -22,6 +22,33 @@ var LectureLogique = (function () {
     return possibles[Math.floor(hasard() * possibles.length)];
   }
 
+  // Réglages selon le niveau (1 à 10) : temps de lecture accordé par mot (ms).
+  // Niveau 1 : 380 ms par mot (≈ 160 mots/min, 45 s pour un texte de 120 mots) ;
+  // niveau 4 : 310 ms (≈ la version d'origine, 35 s) ; niveau 10 : 170 ms (≈ 350 mots/min, 20 s pour 120 mots).
+  // À partir du niveau 7, on prend de préférence les textes les plus longs de la banque.
+  function msParMot(niveau) {
+    var n = Math.min(10, Math.max(1, Math.round(Number(niveau) || 1)));
+    return Math.round(380 - (n - 1) * (210 / 9));
+  }
+  function dureeLecture(mots, niveau) {
+    return Math.round(mots * msParMot(niveau) / 1000) * 1000; // arrondi à la seconde
+  }
+
+  // Comme choisirTexte, mais aux niveaux 7 et plus, on se limite aux textes au moins aussi longs que la médiane
+  // (s'il en reste parmi les textes non joués récemment).
+  function choisirTexteNiveau(textes, recents, niveau, hasard) {
+    if ((Number(niveau) || 1) < 7) return choisirTexte(textes, recents, hasard);
+    var tailles = textes.map(function (t) { return compterMots(t.texte); }).sort(function (a, b) { return a - b; });
+    var mediane = tailles[Math.floor(tailles.length / 2)];
+    var longs = textes.filter(function (t) { return compterMots(t.texte) >= mediane; });
+    var exclus = (recents || []).slice(-NB_RECENTS);
+    var dispo = longs.filter(function (t) { return exclus.indexOf(t.id) === -1; });
+    return dispo.length ? choisirTexte(dispo, [], hasard) : choisirTexte(textes, recents, hasard);
+  }
+
+  // Part de réussite pour le niveau : bonnes réponses / 3.
+  function reussite(bonnes, total) { total = total || 3; return bonnes / total; }
+
   // Ajoute un id à la liste des textes récents (sans doublon, NB_RECENTS au plus)
   function noterRecent(recents, id) {
     var l = (recents || []).filter(function (x) { return x !== id; });
@@ -47,7 +74,8 @@ var LectureLogique = (function () {
   }
 
   return { NB_RECENTS: NB_RECENTS, compterMots: compterMots, choisirTexte: choisirTexte,
-           noterRecent: noterRecent, insecables: insecables, preparerQuestion: preparerQuestion, vitesse: vitesse };
+           noterRecent: noterRecent, msParMot: msParMot, dureeLecture: dureeLecture,
+           choisirTexteNiveau: choisirTexteNiveau, reussite: reussite, insecables: insecables, preparerQuestion: preparerQuestion, vitesse: vitesse };
 })();
 
 if (typeof module !== "undefined") module.exports = LectureLogique;
