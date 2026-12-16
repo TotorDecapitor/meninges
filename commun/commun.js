@@ -99,8 +99,8 @@ window.Meninges = (() => {
     : r.descend ? "On redescend au niveau " + r.niveau + " pour la prochaine partie."
     : "Tu restes au niveau " + r.niveau + ".";
 
-  // Sauvegarde / restauration de toutes les données des jeux du site (Méninges et Le Mot Juste).
-  const PREFIXES_SAUVEGARDE = ["meninges-", "motjuste-"];
+  // Sauvegarde / restauration de toutes les données des jeux du site (Méninges, Le Mot Juste, Empilo, Klaxon).
+  const PREFIXES_SAUVEGARDE = ["meninges-", "motjuste-", "empilo.", "klaxon."];
   function sauvegarde() {
     const donnees = {};
     try {
