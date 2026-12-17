@@ -100,7 +100,7 @@ window.Meninges = (() => {
     : "Tu restes au niveau " + r.niveau + ".";
 
   // Sauvegarde / restauration de toutes les données des jeux du site (Méninges, Le Mot Juste, Empilo, Klaxon).
-  const PREFIXES_SAUVEGARDE = ["meninges-", "motjuste-", "empilo.", "klaxon."];
+  const PREFIXES_SAUVEGARDE = ["meninges-", "motjuste-", "empilo.", "klaxon.", "demineur.", "sudoku."];
   function sauvegarde() {
     const donnees = {};
     try {
